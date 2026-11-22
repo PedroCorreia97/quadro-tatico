@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quadro Tático</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16201b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quadro Tático">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e1411;--panel:#16201b;--btn:#1f2c25;--btnh:#29392f;--line:#2a372f;--text:#e8efe9;--muted:#8fa096;--accent:#c8f169;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',system-ui,sans-serif}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  header.bar{display:flex;gap:10px;align-items:center;padding:8px 10px;padding-top:max(8px, env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto;flex-shrink:0;scrollbar-width:thin}
+  .brand{font-family:'Barlow Condensed';font-weight:700;font-size:19px;letter-spacing:.04em;flex-shrink:0;padding-right:10px;border-right:1px solid var(--line);text-transform:uppercase}
+  .brand span{color:var(--accent)}
+  .group{display:flex;gap:5px;align-items:center;padding-right:10px;border-right:1px solid var(--line);flex-shrink:0}
+  .group:last-child{border-right:0}
+  .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-right:2px;writing-mode:horizontal-tb}
+  button,select{font:inherit;font-size:14px;color:var(--text);background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+  button:hover,select:hover{background:var(--btnh)}
+  button.on{background:var(--accent);color:#14200f;border-color:var(--accent);font-weight:600}
+  .swatch{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #3a4a40}
+  .swatch.on{outline:2px solid var(--accent);outline-offset:2px;background:inherit}
+  input[type=color]{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+  main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+  svg#pitch{width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+  svg#pitch[data-tool="move"] .tok{cursor:grab}
+  svg#pitch[data-tool="move"] #draw{pointer-events:none}
+  svg#pitch:not([data-tool="move"]) #tokens{pointer-events:none}
+  svg#pitch[data-tool="erase"] #draw [data-i]{cursor:pointer}
+  svg#pitch:not([data-tool="move"]):not([data-tool="erase"]){cursor:crosshair}
+  svg#pitch:not([data-tool="erase"]) #draw{pointer-events:none}
+  #preview{pointer-events:none}
+  .foot{font-size:12px;color:var(--muted);text-align:center;padding:0 8px max(8px, env(safe-area-inset-bottom));flex-shrink:0}
+  @media (max-width:600px){.foot{font-size:11px}}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  .modal-bg.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(540px,100%);max-height:90vh;max-height:90dvh;overflow:auto}
+  .modal h2{font-family:'Barlow Condensed';margin:0 0 12px;font-size:22px;text-transform:uppercase;letter-spacing:.03em}
+  .modal h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 8px}
+  .mhead{display:flex;justify-content:space-between;align-items:center}
+  .row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  input[type=text],textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;flex:1;min-width:0}
+  textarea{width:100%;height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12px;resize:vertical}
+  .list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  .item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+  .item .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .item .d{font-size:12px;color:var(--muted);font-weight:400}
+  .hint{font-size:13px;color:var(--muted);margin:6px 0 10px;line-height:1.4}
+  .modal img{width:100%;border-radius:8px;display:block;margin-bottom:10px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--accent);color:#14200f;padding:9px 14px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+  .primary{background:var(--accent);color:#14200f;border-color:var(--accent);font-weight:600}
+  .primary:hover{background:#d6f78a}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">Quadro <span>Tático</span></div>
+
+  <div class="group">
+    <span class="lbl">Vista</span>
+    <button data-view="full">Campo inteiro</button>
+    <button data-view="half">Meio-campo</button>
+  </div>
+
+  <div class="group">
+    <span class="lbl">Equipa</span>
+    <input type="color" id="colorA" title="Cor da equipa">
+    <select id="formA" title="Sistema da equipa"></select>
+  </div>
+
+  <div class="group">
+    <span class="lbl">Adversário</span>
+    <input type="color" id="colorB" title="Cor do adversário">
+    <select id="formB" title="Sistema do adversário"></select>
+    <button id="toggleB">Visível</button>
+  </div>
+
+  <div class="group">
+    <span class="lbl">Ferramenta</span>
+    <button data-tool="move">Mover</button>
+    <button data-tool="pass">Passe</button>
+    <button data-tool="run">Movimento</button>
+    <button data-tool="line">Linha</button>
+    <button data-tool="zone">Zona</button>
+    <button data-tool="erase">Borracha</button>
+  </div>
+
+  <div class="group">
+    <span class="lbl">Cor</span>
+    <button class="swatch" data-color="#ffffff" style="background:#ffffff" title="Branco"></button>
+    <button class="swatch" data-color="#ffd43b" style="background:#ffd43b" title="Amarelo"></button>
+    <button class="swatch" data-color="#ff5a5a" style="background:#ff5a5a" title="Vermelho"></button>
+    <button class="swatch" data-color="#111111" style="background:#111111" title="Preto"></button>
+  </div>
+
+  <div class="group">
+    <button id="undo" title="Ctrl+Z">Anular</button>
+    <button id="clearDraw">Limpar desenhos</button>
+    <button id="reset">Repor posições</button>
+  </div>
+
+  <div class="group">
+    <button id="openPlays">Jogadas</button>
+    <button id="openImg">Imagem</button>
+  </div>
+</header>
+
+<main>
+  <svg id="pitch" xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 1110 740" preserveAspectRatio="xMidYMid meet" data-tool="move">
+    <defs id="defs"></defs>
+    <g id="world">
+      <g id="field"></g>
+      <g id="draw"></g>
+      <g id="preview"></g>
+      <g id="tokens"></g>
+    </g>
+  </svg>
+</main>
+<div class="foot">Arrasta para mover · Toca duas vezes num jogador para mudar o número · Borracha: toca num desenho para o apagar</div>
+
+<!-- Jogadas -->
+<div class="modal-bg" id="mPlays">
+  <div class="modal">
+    <div class="mhead"><h2>Jogadas</h2><button data-close>Fechar</button></div>
+    <div class="row">
+      <input type="text" id="playName" placeholder="Nome (ex.: Saída de bola 4-3-3)" maxlength="60">
+      <button class="primary" id="savePlay">Guardar atual</button>
+    </div>
+    <div class="list" id="playList"></div>
+    <h3>Cópia de segurança</h3>
+    <p class="hint">As jogadas ficam guardadas só neste navegador. Exporta de vez em quando e guarda o texto numa nota, ou cola-o noutro dispositivo e importa.</p>
+    <div class="row">
+      <button id="downloadBackup">Descarregar ficheiro</button>
+      <button id="openBackup">Abrir ficheiro</button>
+      <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    </div>
+    <textarea id="backup" placeholder="Alternativa: carrega em Exportar e copia o texto, ou cola aqui uma cópia para importar."></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="exportPlays">Exportar</button>
+      <button id="copyBackup">Copiar</button>
+      <button id="importPlays">Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Imagem -->
+<div class="modal-bg" id="mImg">
+  <div class="modal">
+    <div class="mhead"><h2>Imagem</h2><button data-close>Fechar</button></div>
+    <img id="imgOut" alt="Quadro tático exportado">
+    <p class="hint">Mantém o dedo na imagem (ou clica com o botão direito) e escolhe Guardar ou Copiar, para depois a mandares no grupo da equipa.</p>
+    <div class="row">
+      <button class="primary" id="shareImg">Partilhar</button>
+      <button id="downloadImg">Descarregar</button>
+      <button id="copyImg">Copiar imagem</button>
+    </div>
+  </div>
+</div>
+
+<!-- Editar jogador -->
+<div class="modal-bg" id="mEdit">
+  <div class="modal" style="width:min(340px,100%)">
+    <h2>Jogador</h2>
+    <div class="row"><input type="text" id="editNum" maxlength="3" placeholder="Número ou letra"></div>
+    <div class="row">
+      <button class="primary" id="editSave">Guardar</button>
+      <button data-close>Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const W = 1050, H = 680;
+  const VB = { full: [-30, -30, 1110, 740], half: [495, -30, 585, 740] };
+  const COLORS = ['#ffffff', '#ffd43b', '#ff5a5a', '#111111'];
+  const KEY_CUR = 'quadroTatico.atual', KEY_PLAYS = 'quadroTatico.jogadas';
+
+  // Posições para a equipa que ataca da esquerda para a direita: [x, y, número]
+  const FORMS = {
+    '4-3-3':   [[50,340,1],[200,580,2],[190,420,3],[190,260,4],[200,100,5],[310,340,6],[370,500,8],[370,180,10],[480,570,7],[500,340,9],[480,110,11]],
+    '4-4-2':   [[50,340,1],[200,580,2],[190,420,3],[190,260,4],[200,100,5],[340,580,7],[330,420,6],[330,260,8],[340,100,11],[480,420,9],[480,260,10]],
+    '4-2-3-1': [[50,340,1],[200,580,2],[190,420,3],[190,260,4],[200,100,5],[300,420,6],[300,260,8],[410,580,7],[420,340,10],[410,100,11],[500,340,9]],
+    '3-5-2':   [[50,340,1],[190,510,4],[180,340,3],[190,170,5],[340,630,2],[300,340,6],[360,470,8],[360,210,10],[340,50,11],[480,420,9],[480,260,7]],
+    '3-4-3':   [[50,340,1],[190,510,4],[180,340,3],[190,170,5],[330,600,2],[320,420,6],[320,260,8],[330,80,11],[480,560,7],[500,340,9],[480,120,10]],
+    '5-3-2':   [[50,340,1],[220,620,2],[190,470,4],[180,340,3],[190,210,5],[220,60,6],[350,500,8],[330,340,10],[350,180,11],[480,420,9],[480,260,7]]
+  };
+
+  const $ = s => document.querySelector(s);
+  const world = document.getElementById('world');
+  let portrait = false;
+  // Em pé: campo na vertical, a tua equipa a atacar para cima
+  const VBP = { full: [-30, -30, 740, 1110], half: [-30, -30, 740, 585] };
+  function applyOrientation() {
+    const m = document.querySelector('main');
+    portrait = m.clientHeight > m.clientWidth * 1.05;
+    if (portrait) world.setAttribute('transform', 'translate(0 1050) rotate(-90)');
+    else world.removeAttribute('transform');
+  }
+  const vbFor = () => (portrait ? VBP : VB)[state.view];
+  const tokTf = (x, y) => `translate(${r1(x)} ${r1(y)})${portrait ? ' rotate(90)' : ''}`;
+  const svg = $('#pitch'), gField = $('#field'), gDraw = $('#draw'), gPrev = $('#preview'), gTok = $('#tokens'), defs = $('#defs');
+
+  let state, undoStack = [], tool = 'move', strokeColor = '#ffffff';
+  let drag = null, cur = null, lastTap = {}, editingId = null, lastCanvas = null, lastBlob = null;
+
+  // ---------- util ----------
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const r1 = v => Math.round(v * 10) / 10;
+  function txtColor(hex) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#111111' : '#ffffff';
+  }
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function pt(e) {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(world.getScreenCTM().inverse());
+  }
+
+  // ---------- estado ----------
+  function teamPositions(team, form, view) {
+    return FORMS[form].map(([x, y, n], i) => {
+      let px, py;
+      if (team === 'A') { px = view === 'half' ? 560 + (x - 50) * 0.85 : x; py = y; }
+      else { px = view === 'half' ? 1000 - (x - 50) * 0.5 : W - x; py = H - y; }
+      return { id: team + i, team, x: px, y: py, num: String(n) };
+    });
+  }
+  const ballPos = view => view === 'half' ? { x: 780, y: 340 } : { x: 525, y: 340 };
+  function freshPlayers() {
+    return [...teamPositions('A', state.formA, state.view), ...teamPositions('B', state.formB, state.view)];
+  }
+  function defaultState() {
+    state = { view: 'full', formA: '4-3-3', formB: '4-4-2', showB: true, colorA: '#e03a3a', colorB: '#2f6fe0', players: [], ball: ballPos('full'), drawings: [] };
+    state.players = freshPlayers();
+    return state;
+  }
+  function valid(s) { return s && Array.isArray(s.players) && Array.isArray(s.drawings) && s.ball && FORMS[s.formA] && FORMS[s.formB] && VB[s.view]; }
+
+  function pushUndo() { undoStack.push(JSON.stringify(state)); if (undoStack.length > 80) undoStack.shift(); }
+  function undo() {
+    if (!undoStack.length) { toast('Nada para anular'); return; }
+    state = JSON.parse(undoStack.pop()); commit();
+  }
+  function commit() { lsSet(KEY_CUR, JSON.stringify(state)); render(); }
+
+  // ---------- desenho do campo ----------
+  function buildDefs() {
+    defs.innerHTML = COLORS.map(c =>
+      `<marker id="ah${c.slice(1)}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`
+    ).join('');
+  }
+  function buildField() {
+    let s = `<rect x="-200" y="-200" width="1450" height="1080" fill="#1c5a33"/>`;
+    for (let i = 0; i < 10; i++) s += `<rect x="${i * 105}" y="0" width="105" height="680" fill="${i % 2 ? '#2b7744' : '#2f7f49'}"/>`;
+    s += `<g fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.9">
+      <rect x="0" y="0" width="1050" height="680"/>
+      <line x1="525" y1="0" x2="525" y2="680"/>
+      <circle cx="525" cy="340" r="91.5"/>
+      <rect x="0" y="138.5" width="165" height="403"/>
+      <rect x="0" y="248.5" width="55" height="183"/>
+      <path d="M165 266.9 A91.5 91.5 0 0 1 165 413.1"/>
+      <rect x="885" y="138.5" width="165" height="403"/>
+      <rect x="995" y="248.5" width="55" height="183"/>
+      <path d="M885 266.9 A91.5 91.5 0 0 0 885 413.1"/>
+      <path d="M0 10 A10 10 0 0 0 10 0"/><path d="M1040 0 A10 10 0 0 0 1050 10"/>
+      <path d="M1050 670 A10 10 0 0 0 1040 680"/><path d="M10 680 A10 10 0 0 0 0 670"/>
+      <rect x="-20" y="303.4" width="20" height="73.2" fill="#ffffff" fill-opacity="0.15"/>
+      <rect x="1050" y="303.4" width="20" height="73.2" fill="#ffffff" fill-opacity="0.15"/>
+    </g>
+    <g fill="#ffffff" fill-opacity="0.9">
+      <circle cx="525" cy="340" r="4"/><circle cx="110" cy="340" r="3.5"/><circle cx="940" cy="340" r="3.5"/>
+    </g>`;
+    gField.innerHTML = s;
+  }
+
+  function shapeSVG(d, i) {
+    const c = d.color, attr = i == null ? '' : ` data-i="${i}"`;
+    if (d.type === 'zone') {
+      const x = Math.min(d.x1, d.x2), y = Math.min(d.y1, d.y2), w = Math.abs(d.x2 - d.x1), h = Math.abs(d.y2 - d.y1);
+      return `<g${attr}><rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="8" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="3" stroke-dasharray="10 8"/></g>`;
+    }
+    const L = `x1="${r1(d.x1)}" y1="${r1(d.y1)}" x2="${r1(d.x2)}" y2="${r1(d.y2)}"`;
+    const dash = d.type === 'pass' ? ' stroke-dasharray="14 10"' : '';
+    const mk = d.type === 'line' ? '' : ` marker-end="url(#ah${c.slice(1)})"`;
+    return `<g${attr}><line ${L} stroke="transparent" stroke-width="26"/><line ${L} stroke="${c}" stroke-width="4" stroke-linecap="round"${dash}${mk}/></g>`;
+  }
+  function renderDrawings() { gDraw.innerHTML = state.drawings.map((d, i) => shapeSVG(d, i)).join(''); }
+  function renderPreview() { gPrev.innerHTML = cur ? shapeSVG(cur, null) : ''; }
+
+  function renderTokens() {
+    let h = '';
+    for (const p of state.players) {
+      if (p.team === 'B' && !state.showB) continue;
+      const col = p.team === 'A' ? state.colorA : state.colorB;
+      const gk = p.id === 'A0' || p.id === 'B0';
+      const fs = p.num.length > 2 ? 13 : p.num.length > 1 ? 16 : 18;
+      h += `<g class="tok" data-id="${p.id}" transform="${tokTf(p.x, p.y)}">
+        <circle cy="3" r="19" fill="#000000" fill-opacity="0.25"/>
+        <circle r="19" fill="${col}" stroke="${gk ? '#ffd43b' : '#ffffff'}" stroke-width="3"/>
+        <text y="${fs / 3 + 0.5}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${fs}" font-weight="700" fill="${txtColor(col)}">${esc(p.num)}</text></g>`;
+    }
+    const b = state.ball;
+    h += `<g class="tok" data-id="ball" transform="${tokTf(b.x, b.y)}">
+      <circle cy="2" r="10" fill="#000000" fill-opacity="0.25"/>
+      <circle r="10" fill="#ffffff" stroke="#111111" stroke-width="2"/><circle r="3.5" fill="#111111"/></g>`;
+    gTok.innerHTML = h;
+  }
+
+  function syncUI() {
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+    document.querySelectorAll('[data-tool]').forEach(b => { if (b.tagName === 'BUTTON') b.classList.toggle('on', b.dataset.tool === tool); });
+    document.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === strokeColor));
+    $('#formA').value = state.formA; $('#formB').value = state.formB;
+    $('#colorA').value = state.colorA; $('#colorB').value = state.colorB;
+    const tb = $('#toggleB'); tb.classList.toggle('on', state.showB); tb.textContent = state.showB ? 'Visível' : 'Escondido';
+    svg.dataset.tool = tool;
+  }
+
+  function render() {
+    applyOrientation();
+    svg.setAttribute('viewBox', vbFor().join(' '));
+    renderDrawings(); renderPreview(); renderTokens(); syncUI();
+  }
+
+  // ---------- interação no campo ----------
+  svg.addEventListener('pointerdown', e => {
+    if (e.button && e.button !== 0) return;
+    const p = pt(e);
+    if (tool === 'move') {
+      const t = e.target.closest('.tok'); if (!t) return;
+      e.preventDefault();
+      const id = t.dataset.id, obj = id === 'ball' ? state.ball : state.players.find(q => q.id === id);
+      if (!obj) return;
+      drag = { id, el: t, obj, ox: obj.x - p.x, oy: obj.y - p.y, pre: JSON.stringify(state), moved: false, sx: e.clientX, sy: e.clientY, nx: obj.x, ny: obj.y };
+      gTok.appendChild(t);
+      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+      return;
+    }
+    if (tool === 'erase') {
+      const d = e.target.closest('[data-i]');
+      if (d) { pushUndo(); state.drawings.splice(+d.dataset.i, 1); commit(); }
+      return;
+    }
+    e.preventDefault();
+    cur = { type: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color: strokeColor };
+    try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+    renderPreview();
+  });
+
+  svg.addEventListener('pointermove', e => {
+    if (drag) {
+      const p = pt(e);
+      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) drag.moved = true;
+      if (!drag.moved) return;
+      drag.nx = clamp(p.x + drag.ox, -22, W + 22); drag.ny = clamp(p.y + drag.oy, -22, H + 22);
+      drag.el.setAttribute('transform', tokTf(drag.nx, drag.ny));
+    } else if (cur) {
+      const p = pt(e); cur.x2 = p.x; cur.y2 = p.y; renderPreview();
+    }
+  });
+
+  function endPointer() {
+    if (drag) {
+      if (drag.moved) {
+        undoStack.push(drag.pre); if (undoStack.length > 80) undoStack.shift();
+        drag.obj.x = drag.nx; drag.obj.y = drag.ny; commit();
+      } else {
+        const now = Date.now();
+        if (drag.id !== 'ball' && lastTap.id === drag.id && now - lastTap.t < 400) { openEdit(drag.id); lastTap = {}; }
+        else lastTap = { id: drag.id, t: now };
+      }
+      drag = null;
+    }
+    if (cur) {
+      const big = cur.type === 'zone'
+        ? Math.abs(cur.x2 - cur.x1) > 15 && Math.abs(cur.y2 - cur.y1) > 15
+        : Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) > 18;
+      if (big) { pushUndo(); state.drawings.push(cur); }
+      cur = null; commit();
+    }
+  }
+  svg.addEventListener('pointerup', endPointer);
+  svg.addEventListener('pointercancel', endPointer);
+
+  // ---------- barra ----------
+  const formOpts = Object.keys(FORMS).map(f => `<option value="${f}">${f}</option>`).join('');
+  $('#formA').innerHTML = formOpts; $('#formB').innerHTML = formOpts;
+
+  document.querySelectorAll('button[data-view]').forEach(b => b.addEventListener('click', () => {
+    if (state.view === b.dataset.view) return;
+    pushUndo(); state.view = b.dataset.view; state.players = freshPlayers(); state.ball = ballPos(state.view);
+    commit(); toast('Posições ajustadas à vista. Anular volta atrás.');
+  }));
+  document.querySelectorAll('button[data-tool]').forEach(b => b.addEventListener('click', () => { tool = b.dataset.tool; syncUI(); }));
+  document.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => {
+    strokeColor = b.dataset.color; if (tool === 'move' || tool === 'erase') tool = 'run'; syncUI();
+  }));
+  function changeForm(team, val) {
+    pushUndo();
+    if (team === 'A') state.formA = val; else state.formB = val;
+    const fresh = teamPositions(team, val, state.view);
+    state.players = state.players.filter(p => p.team !== team).concat(fresh);
+    commit();
+  }
+  $('#formA').addEventListener('change', e => changeForm('A', e.target.value));
+  $('#formB').addEventListener('change', e => changeForm('B', e.target.value));
+  $('#colorA').addEventListener('change', e => { pushUndo(); state.colorA = e.target.value; commit(); });
+  $('#colorB').addEventListener('change', e => { pushUndo(); state.colorB = e.target.value; commit(); });
+  $('#colorA').addEventListener('input', e => { state.colorA = e.target.value; renderTokens(); });
+  $('#colorB').addEventListener('input', e => { state.colorB = e.target.value; renderTokens(); });
+  $('#toggleB').addEventListener('click', () => { pushUndo(); state.showB = !state.showB; commit(); });
+  $('#undo').addEventListener('click', undo);
+  $('#clearDraw').addEventListener('click', () => { if (!state.drawings.length) return; pushUndo(); state.drawings = []; commit(); });
+  $('#reset').addEventListener('click', () => { pushUndo(); state.players = freshPlayers(); state.ball = ballPos(state.view); commit(); });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); }
+    if (e.key === 'Escape') document.querySelectorAll('.modal-bg.show').forEach(m => m.classList.remove('show'));
+  });
+
+  // ---------- modais ----------
+  const openM = id => $(id).classList.add('show');
+  const closeM = el => el.closest('.modal-bg').classList.remove('show');
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeM(b)));
+  document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+
+  // editar jogador
+  function openEdit(id) {
+    const p = state.players.find(q => q.id === id); if (!p) return;
+    editingId = id; $('#editNum').value = p.num; openM('#mEdit');
+    setTimeout(() => { $('#editNum').focus(); $('#editNum').select(); }, 50);
+  }
+  function saveEdit() {
+    const v = $('#editNum').value.trim(); const p = state.players.find(q => q.id === editingId);
+    if (p && v) { pushUndo(); p.num = v.slice(0, 3); commit(); }
+    $('#mEdit').classList.remove('show');
+  }
+  $('#editSave').addEventListener('click', saveEdit);
+  $('#editNum').addEventListener('keydown', e => { if (e.key === 'Enter') saveEdit(); });
+
+  // jogadas
+  function loadPlays() { try { const a = JSON.parse(lsGet(KEY_PLAYS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function storePlays(a) { return lsSet(KEY_PLAYS, JSON.stringify(a)); }
+  function renderPlays() {
+    const plays = loadPlays();
+    $('#playList').innerHTML = plays.length
+      ? plays.map((p, i) => `<div class="item"><div class="n">${esc(p.name)}<div class="d">${esc(new Date(p.date).toLocaleString('pt-PT'))}</div></div><button data-open="${i}">Abrir</button><button data-del="${i}">Apagar</button></div>`).join('')
+      : '<div class="hint">Ainda não tens jogadas guardadas.</div>';
+  }
+  $('#openPlays').addEventListener('click', () => { renderPlays(); openM('#mPlays'); });
+  $('#savePlay').addEventListener('click', () => {
+    const name = $('#playName').value.trim();
+    if (!name) { toast('Dá um nome à jogada'); return; }
+    const plays = loadPlays(); plays.unshift({ name, date: Date.now(), state: JSON.parse(JSON.stringify(state)) });
+    if (storePlays(plays)) { $('#playName').value = ''; renderPlays(); toast('Jogada guardada'); }
+    else toast('Este navegador não deixa guardar. Usa a cópia de segurança.');
+  });
+  $('#playList').addEventListener('click', e => {
+    const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+    const plays = loadPlays();
+    if (o) {
+      const s = plays[+o.dataset.open]?.state;
+      if (valid(s)) { pushUndo(); state = JSON.parse(JSON.stringify(s)); commit(); $('#mPlays').classList.remove('show'); toast('Jogada aberta'); }
+    }
+    if (d) {
+      if (!d.dataset.confirm) { d.dataset.confirm = '1'; d.textContent = 'Confirmar'; d.classList.add('on'); return; }
+      plays.splice(+d.dataset.del, 1); storePlays(plays); renderPlays();
+    }
+  });
+  $('#exportPlays').addEventListener('click', () => {
+    const plays = loadPlays();
+    $('#backup').value = JSON.stringify(plays.length ? plays : [{ name: 'Quadro atual', date: Date.now(), state }]);
+    toast(plays.length ? `${plays.length} jogada(s) exportada(s)` : 'Sem jogadas guardadas: exportei o quadro atual');
+  });
+  $('#copyBackup').addEventListener('click', async () => {
+    const ta = $('#backup'); if (!ta.value) { toast('Carrega primeiro em Exportar'); return; }
+    try { await navigator.clipboard.writeText(ta.value); toast('Copiado'); }
+    catch (e) { ta.select(); toast('Texto selecionado: copia manualmente'); }
+  });
+  function downloadUrl(url, name) {
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  $('#downloadBackup').addEventListener('click', () => {
+    const plays = loadPlays();
+    const data = JSON.stringify(plays.length ? plays : [{ name: 'Quadro atual', date: Date.now(), state }]);
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    try { downloadUrl(url, `quadro-tatico-${stamp}.json`); toast('Ficheiro descarregado'); } catch (e) { toast('Não deu para descarregar: usa Exportar'); }
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  });
+  $('#openBackup').addEventListener('click', () => $('#fileIn').click());
+  $('#fileIn').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    importText(await f.text()); e.target.value = '';
+  });
+  $('#importPlays').addEventListener('click', () => importText($('#backup').value));
+  function importText(text) {
+    let arr; try { arr = JSON.parse(text); } catch (e) { toast('Ficheiro ou texto inválido'); return; }
+    if (!Array.isArray(arr)) arr = [arr];
+    const ok = arr.filter(p => p && p.name && valid(p.state));
+    if (!ok.length) { toast('Não encontrei jogadas válidas'); return; }
+    const plays = ok.concat(loadPlays());
+    if (storePlays(plays)) { renderPlays(); toast(`${ok.length} jogada(s) importada(s)`); }
+    else toast('Este navegador não deixa guardar.');
+  }
+
+  // imagem
+  $('#openImg').addEventListener('click', () => {
+    const vb = vbFor(), scale = 2;
+    const clone = svg.cloneNode(true);
+    clone.querySelector('#preview').innerHTML = '';
+    clone.removeAttribute('data-tool'); clone.removeAttribute('style');
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', vb[2] * scale); clone.setAttribute('height', vb[3] * scale);
+    const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = vb[2] * scale; c.height = vb[3] * scale;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      lastCanvas = c; lastBlob = null;
+      try { c.toBlob(b => { lastBlob = b; }, 'image/png'); } catch (e) {}
+      try { $('#imgOut').src = c.toDataURL('image/png'); } catch (e) { $('#imgOut').src = src; }
+      openM('#mImg');
+    };
+    img.onerror = () => toast('Não consegui gerar a imagem');
+    img.src = src;
+  });
+  $('#shareImg').addEventListener('click', async () => {
+    if (!lastBlob) { toast('A preparar a imagem, tenta outra vez'); return; }
+    const file = new File([lastBlob], 'jogada.png', { type: 'image/png' });
+    if (!navigator.canShare || !navigator.canShare({ files: [file] })) { toast('Partilha não suportada aqui: usa Descarregar'); return; }
+    try { await navigator.share({ files: [file], title: 'Jogada' }); }
+    catch (e) { if (e.name !== 'AbortError') toast('Não deu para partilhar: usa Descarregar'); }
+  });
+  $('#downloadImg').addEventListener('click', () => {
+    try { downloadUrl($('#imgOut').src, 'jogada.png'); } catch (e) { toast('Não deu para descarregar: mantém o dedo na imagem'); }
+  });
+  $('#copyImg').addEventListener('click', () => {
+    if (!lastCanvas || !window.ClipboardItem || !navigator.clipboard?.write) { toast('Copiar não é suportado aqui: guarda a imagem manualmente'); return; }
+    try {
+      const item = new ClipboardItem({ 'image/png': new Promise(res => lastCanvas.toBlob(res, 'image/png')) });
+      navigator.clipboard.write([item]).then(() => toast('Imagem copiada'), () => toast('Não deu para copiar: guarda a imagem manualmente'));
+    } catch (e) { toast('Não deu para copiar: guarda a imagem manualmente'); }
+  });
+
+  // ---------- arranque ----------
+  buildDefs(); buildField();
+  try { const s = JSON.parse(lsGet(KEY_CUR)); state = valid(s) ? s : defaultState(); } catch (e) { defaultState(); }
+  render();
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
+
+  // app instalável: funciona sem internet e pede ao sistema para não apagar os dados
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+})();
+</script>
+</body>
+</html>
