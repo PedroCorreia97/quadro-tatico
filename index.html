@@ -39,7 +39,12 @@
   svg#pitch[data-tool="erase"] #draw [data-i]{cursor:pointer}
   svg#pitch:not([data-tool="move"]):not([data-tool="erase"]){cursor:crosshair}
   svg#pitch:not([data-tool="erase"]) #draw{pointer-events:none}
-  #preview{pointer-events:none}
+  #preview,#trails{pointer-events:none}
+  svg#pitch.playing #world{pointer-events:none}
+  .steps{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 8px 4px;flex-wrap:wrap;flex-shrink:0}
+  #stepLbl{min-width:86px;text-align:center;font-weight:700;font-family:'Barlow Condensed';font-size:18px;letter-spacing:.02em}
+  button:disabled{opacity:.35;cursor:default}
+  #play{min-width:118px}
   .foot{font-size:12px;color:var(--muted);text-align:center;padding:0 8px max(8px, env(safe-area-inset-bottom));flex-shrink:0}
   @media (max-width:600px){.foot{font-size:11px}}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
@@ -57,7 +62,7 @@
   .item .d{font-size:12px;color:var(--muted);font-weight:400}
   .hint{font-size:13px;color:var(--muted);margin:6px 0 10px;line-height:1.4}
   .modal img{width:100%;border-radius:8px;display:block;margin-bottom:10px}
-  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--accent);color:#14200f;padding:9px 14px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+  .toast{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--accent);color:#14200f;padding:9px 14px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
   .primary{background:var(--accent);color:#14200f;border-color:var(--accent);font-weight:600}
   .primary:hover{background:#d6f78a}
@@ -122,12 +127,21 @@
     <g id="world">
       <g id="field"></g>
       <g id="draw"></g>
+      <g id="trails"></g>
       <g id="preview"></g>
       <g id="tokens"></g>
     </g>
   </svg>
 </main>
-<div class="foot">Arrasta para mover · Toca duas vezes num jogador para mudar o número · Borracha: toca num desenho para o apagar</div>
+<div class="steps">
+  <button id="stepPrev" title="Passo anterior">◀</button>
+  <span id="stepLbl">Passo 1/1</span>
+  <button id="stepNext" title="Passo seguinte">▶</button>
+  <button id="stepAdd">+ Passo</button>
+  <button id="stepDel">Apagar passo</button>
+  <button class="primary" id="play">▶ Reproduzir</button>
+</div>
+<div class="foot">Passo 1: posição inicial · "+ Passo" e arrasta os jogadores e a bola para onde vão · Reproduzir anima a jogada · Toque duplo num jogador muda o número</div>
 
 <!-- Jogadas -->
 <div class="modal-bg" id="mPlays">
@@ -212,7 +226,7 @@
   }
   const vbFor = () => (portrait ? VBP : VB)[state.view];
   const tokTf = (x, y) => `translate(${r1(x)} ${r1(y)})${portrait ? ' rotate(90)' : ''}`;
-  const svg = $('#pitch'), gField = $('#field'), gDraw = $('#draw'), gPrev = $('#preview'), gTok = $('#tokens'), defs = $('#defs');
+  const svg = $('#pitch'), gField = $('#field'), gDraw = $('#draw'), gPrev = $('#preview'), gTok = $('#tokens'), gTrail = $('#trails'), defs = $('#defs');
 
   let state, undoStack = [], tool = 'move', strokeColor = '#ffffff';
   let drag = null, cur = null, lastTap = {}, editingId = null, lastCanvas = null, lastBlob = null;
@@ -261,7 +275,27 @@
     if (!undoStack.length) { toast('Nada para anular'); return; }
     state = JSON.parse(undoStack.pop()); commit();
   }
-  function commit() { lsSet(KEY_CUR, JSON.stringify(state)); render(); }
+  // ---------- passos (animação) ----------
+  function snap() {
+    const p = {}; state.players.forEach(q => { p[q.id] = [q.x, q.y]; });
+    return { p, b: [state.ball.x, state.ball.y] };
+  }
+  function applySnap(s) {
+    state.players.forEach(q => { const v = s.p[q.id]; if (v) { q.x = v[0]; q.y = v[1]; } });
+    state.ball.x = s.b[0]; state.ball.y = s.b[1];
+  }
+  function ensureSteps() {
+    if (!Array.isArray(state.steps) || !state.steps.length) { state.steps = [snap()]; state.cur = 0; }
+    state.cur = clamp(state.cur | 0, 0, state.steps.length - 1);
+  }
+  function dropSteps() {
+    if (Array.isArray(state.steps) && state.steps.length > 1) toast('Passos apagados. Anular volta atrás.');
+    state.steps = null; state.cur = 0;
+  }
+  function commit() {
+    ensureSteps(); state.steps[state.cur] = snap();
+    lsSet(KEY_CUR, JSON.stringify(state)); render();
+  }
 
   // ---------- desenho do campo ----------
   function buildDefs() {
@@ -326,7 +360,35 @@
     gTok.innerHTML = h;
   }
 
+  // rasto do passo anterior até ao atual
+  function renderTrails() {
+    if (!state.steps || state.cur === 0) { gTrail.innerHTML = ''; return; }
+    const prev = state.steps[state.cur - 1]; let h = '';
+    const add = (x0, y0, x1, y1, col, r) => {
+      if (Math.hypot(x1 - x0, y1 - y0) < 6) return;
+      h += `<line x1="${r1(x0)}" y1="${r1(y0)}" x2="${r1(x1)}" y2="${r1(y1)}" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>`;
+      h += `<circle cx="${r1(x0)}" cy="${r1(y0)}" r="${r}" fill="${col}" fill-opacity="0.3" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>`;
+    };
+    for (const q of state.players) {
+      if (q.team === 'B' && !state.showB) continue;
+      const v = prev.p[q.id]; if (v) add(v[0], v[1], q.x, q.y, q.team === 'A' ? state.colorA : state.colorB, 17);
+    }
+    add(prev.b[0], prev.b[1], state.ball.x, state.ball.y, '#ffffff', 9);
+    gTrail.innerHTML = h;
+  }
+
+  function syncSteps() {
+    const n = state.steps ? state.steps.length : 1, c = state.cur || 0;
+    $('#stepLbl').textContent = `Passo ${c + 1}/${n}`;
+    $('#stepPrev').disabled = c === 0 || !!playing;
+    $('#stepNext').disabled = c >= n - 1 || !!playing;
+    $('#stepDel').disabled = n <= 1 || !!playing;
+    $('#stepAdd').disabled = !!playing;
+    $('#play').textContent = playing ? '■ Parar' : '▶ Reproduzir';
+  }
+
   function syncUI() {
+    syncSteps();
     document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
     document.querySelectorAll('[data-tool]').forEach(b => { if (b.tagName === 'BUTTON') b.classList.toggle('on', b.dataset.tool === tool); });
     document.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === strokeColor));
@@ -339,8 +401,60 @@
   function render() {
     applyOrientation();
     svg.setAttribute('viewBox', vbFor().join(' '));
-    renderDrawings(); renderPreview(); renderTokens(); syncUI();
+    renderDrawings(); renderPreview(); renderTrails(); renderTokens(); syncUI();
   }
+
+  function goStep(k) {
+    ensureSteps(); if (k < 0 || k >= state.steps.length || k === state.cur) return;
+    state.steps[state.cur] = snap(); state.cur = k; applySnap(state.steps[k]); commit();
+  }
+  $('#stepPrev').addEventListener('click', () => goStep(state.cur - 1));
+  $('#stepNext').addEventListener('click', () => goStep(state.cur + 1));
+  $('#stepAdd').addEventListener('click', () => {
+    pushUndo(); ensureSteps(); state.steps[state.cur] = snap();
+    state.steps.splice(state.cur + 1, 0, snap()); state.cur++;
+    if (tool !== 'move') tool = 'move';
+    commit(); toast(`Passo ${state.cur + 1}: arrasta os jogadores e a bola para a nova posição`);
+  });
+  $('#stepDel').addEventListener('click', () => {
+    ensureSteps(); if (state.steps.length <= 1) return;
+    pushUndo(); state.steps.splice(state.cur, 1);
+    state.cur = Math.min(state.cur, state.steps.length - 1); applySnap(state.steps[state.cur]); commit();
+  });
+
+  // reprodução
+  let playing = null;
+  const ease = f => f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+  function stopPlay(finalStep) {
+    if (!playing) return;
+    cancelAnimationFrame(playing.raf); playing = null; svg.classList.remove('playing');
+    state.cur = finalStep; applySnap(state.steps[finalStep]); commit();
+  }
+  $('#play').addEventListener('click', () => {
+    if (playing) { stopPlay(state.cur); return; }
+    ensureSteps(); state.steps[state.cur] = snap();
+    if (state.steps.length < 2) { toast('Cria pelo menos 2 passos com "+ Passo"'); return; }
+    const S = state.steps, DUR = 1000, HOLD = 350, t0 = performance.now();
+    state.cur = 0; applySnap(S[0]); render();
+    gTrail.innerHTML = ''; svg.classList.add('playing');
+    const els = {}; gTok.querySelectorAll('.tok').forEach(el => { els[el.dataset.id] = el; });
+    playing = { raf: 0 }; syncSteps();
+    const frame = now => {
+      if (!playing) return;
+      const t = Math.max(0, (now - t0 - HOLD) / DUR), i = Math.floor(t);
+      if (i >= S.length - 1) { stopPlay(S.length - 1); return; }
+      const f = ease(t - i), A = S[i], B = S[i + 1];
+      for (const id in els) {
+        let a, b;
+        if (id === 'ball') { a = A.b; b = B.b; } else { a = A.p[id]; b = B.p[id]; }
+        if (!a || !b) continue;
+        els[id].setAttribute('transform', tokTf(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f));
+      }
+      if (state.cur !== i) { state.cur = i; $('#stepLbl').textContent = `Passo ${i + 1}/${S.length}`; }
+      playing.raf = requestAnimationFrame(frame);
+    };
+    playing.raf = requestAnimationFrame(frame);
+  });
 
   // ---------- interação no campo ----------
   svg.addEventListener('pointerdown', e => {
@@ -409,7 +523,7 @@
   document.querySelectorAll('button[data-view]').forEach(b => b.addEventListener('click', () => {
     if (state.view === b.dataset.view) return;
     pushUndo(); state.view = b.dataset.view; state.players = freshPlayers(); state.ball = ballPos(state.view);
-    commit(); toast('Posições ajustadas à vista. Anular volta atrás.');
+    dropSteps(); commit(); toast('Posições ajustadas à vista. Anular volta atrás.');
   }));
   document.querySelectorAll('button[data-tool]').forEach(b => b.addEventListener('click', () => { tool = b.dataset.tool; syncUI(); }));
   document.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => {
@@ -420,7 +534,7 @@
     if (team === 'A') state.formA = val; else state.formB = val;
     const fresh = teamPositions(team, val, state.view);
     state.players = state.players.filter(p => p.team !== team).concat(fresh);
-    commit();
+    dropSteps(); commit();
   }
   $('#formA').addEventListener('change', e => changeForm('A', e.target.value));
   $('#formB').addEventListener('change', e => changeForm('B', e.target.value));
@@ -431,9 +545,13 @@
   $('#toggleB').addEventListener('click', () => { pushUndo(); state.showB = !state.showB; commit(); });
   $('#undo').addEventListener('click', undo);
   $('#clearDraw').addEventListener('click', () => { if (!state.drawings.length) return; pushUndo(); state.drawings = []; commit(); });
-  $('#reset').addEventListener('click', () => { pushUndo(); state.players = freshPlayers(); state.ball = ballPos(state.view); commit(); });
+  $('#reset').addEventListener('click', () => { pushUndo(); state.players = freshPlayers(); state.ball = ballPos(state.view); dropSteps(); commit(); });
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); }
+    if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !playing) {
+      if (e.key === 'ArrowLeft') goStep(state.cur - 1);
+      if (e.key === 'ArrowRight') goStep(state.cur + 1);
+    }
     if (e.key === 'Escape') document.querySelectorAll('.modal-bg.show').forEach(m => m.classList.remove('show'));
   });
 
