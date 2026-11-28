@@ -13,26 +13,35 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0e1411;--panel:#16201b;--btn:#1f2c25;--btnh:#29392f;--line:#2a372f;--text:#e8efe9;--muted:#8fa096;--accent:#c8f169;}
+  :root{--bg:#0e1411;--panel:#16201b;--btn:#1f2c25;--btnh:#29392f;--line:#2a372f;--line2:#3a4a40;--dash:#5b6b61;--text:#e8efe9;--muted:#8fa096;--accent:#c8f169;--ink:#14200f;--grass:#1c5a33}
   *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  html,body{overscroll-behavior:none}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',system-ui,sans-serif}
-  body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-  header.bar{display:flex;gap:10px;align-items:center;padding:8px 10px;padding-top:max(8px, env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto;flex-shrink:0;scrollbar-width:thin}
-  .brand{font-family:'Barlow Condensed';font-weight:700;font-size:19px;letter-spacing:.04em;flex-shrink:0;padding-right:10px;border-right:1px solid var(--line);text-transform:uppercase}
-  .brand span{color:var(--accent)}
-  .group{display:flex;gap:5px;align-items:center;padding-right:10px;border-right:1px solid var(--line);flex-shrink:0}
-  .group:last-child{border-right:0}
-  .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-right:2px;writing-mode:horizontal-tb}
-  button,select{font:inherit;font-size:14px;color:var(--text);background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;white-space:nowrap}
-  button:hover,select:hover{background:var(--btnh)}
-  button.on{background:var(--accent);color:#14200f;border-color:var(--accent);font-weight:600}
-  .swatch{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #3a4a40}
-  .swatch.on{outline:2px solid var(--accent);outline-offset:2px;background:inherit}
-  input[type=color]{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
-  main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',system-ui,sans-serif;overscroll-behavior:none}
+  button{font:inherit;color:var(--text);cursor:pointer}
+  button:disabled{opacity:.35;cursor:default}
+  svg.i{width:22px;height:22px;flex-shrink:0}
+
+  /* ---------- estrutura: telemóvel ---------- */
+  body{display:grid;height:100vh;height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "main" "time" "tools"}
+  .top{grid-area:top;display:flex;align-items:center;gap:6px;padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top));min-height:56px;background:var(--panel);border-bottom:1px solid var(--line)}
+  main{grid-area:main;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:var(--grass)}
+  .time{grid-area:time;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
+  .tools{grid-area:tools;display:flex;justify-content:space-between;align-items:center;gap:2px;padding:6px 6px max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+
+  /* topo */
+  .ib{width:44px;height:44px;border:0;border-radius:10px;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .ib:hover{background:var(--btn)}
+  .title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15;border:0;background:transparent;text-align:left;padding:2px 4px;border-radius:8px}
+  .title b{font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .title span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--btn);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:14px;font-weight:600;flex-shrink:0}
+  .pill:hover{background:var(--btnh)}
+  .pill.primary{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+  .wide{display:none}
+
+  /* campo */
   svg#pitch{width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
   svg#pitch[data-tool="move"] .tok{cursor:grab}
   svg#pitch[data-tool="move"] #draw{pointer-events:none}
@@ -42,87 +51,124 @@
   svg#pitch:not([data-tool="erase"]) #draw{pointer-events:none}
   #preview,#trails{pointer-events:none}
   svg#pitch.playing #world{pointer-events:none}
-  .steps{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 8px 4px;flex-wrap:wrap;flex-shrink:0}
-  #stepLbl{min-width:86px;text-align:center;font-weight:700;font-family:'Barlow Condensed';font-size:18px;letter-spacing:.02em}
-  button:disabled{opacity:.35;cursor:default}
-  #play{min-width:118px}
-  .foot{font-size:12px;color:var(--muted);text-align:center;padding:0 8px max(8px, env(safe-area-inset-bottom));flex-shrink:0}
-  @media (max-width:600px){.foot{font-size:11px}}
-  @media (pointer:coarse){select,input[type=text],textarea{font-size:16px}}
-  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+
+  /* linha do tempo */
+  .play{height:44px;min-width:44px;border:0;border-radius:22px;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;font-weight:700;font-size:15px;flex-shrink:0}
+  .steps-lbl{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-left:6px}
+  #chips{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+  #chips::-webkit-scrollbar{display:none}
+  .chip{width:42px;height:42px;flex-shrink:0;border-radius:10px;border:1px solid var(--line);background:var(--btn);font-weight:600;font-size:16px}
+  .chip.on{border:2px solid var(--accent);color:var(--accent);font-weight:700}
+  .chip.add{border:1px dashed var(--dash);background:transparent;display:flex;align-items:center;justify-content:center}
+  .del{height:44px;min-width:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;font-size:14px;flex-shrink:0}
+
+  /* ferramentas */
+  .tool{width:52px;height:54px;border:0;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;flex-shrink:0;padding:0}
+  .tool:hover{background:var(--btn)}
+  .tool.on{background:var(--accent);color:var(--ink);font-weight:600}
+  .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--text)}
+  .tools .sep,.tools .clbl,.tools .swatches{display:none}
+  .swatches{grid-template-columns:repeat(2,26px);gap:8px;padding-top:4px}
+  .sw{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid var(--line2)}
+  .sw.on{border:3px solid var(--accent)}
+
+  /* ---------- estrutura: tablet e horizontal ---------- */
+  @media (min-width:760px) and (min-height:520px), (orientation:landscape) and (min-width:600px){
+    body{grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "tools main" "time time"}
+    .tools{flex-direction:column;justify-content:flex-start;gap:4px;padding:10px 0;border-top:0;border-right:1px solid var(--line);overflow-y:auto}
+    .tool{width:64px;height:58px;font-size:12px}
+    .tools .sep{display:block;width:48px;border-top:1px solid var(--line);margin:6px 0}
+    .tools .clbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+    .tools .swatches{display:grid}
+    #colorCycle{display:none}
+    .time{padding:8px 16px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  }
+  @media (min-width:760px){ .wide{display:inline} .top{padding-left:12px;padding-right:12px} .title{flex:0 1 auto} .spacer{flex:1} }
+  @media (orientation:landscape) and (max-height:520px){
+    .tool{height:40px;width:64px;gap:0;font-size:10px} .tool svg.i{width:19px;height:19px}
+    .tools{gap:0;padding:4px 0} .tools .sep,.tools .clbl,.tools .swatches{display:none} #colorCycle{display:flex}
+    .top{min-height:48px} .time{padding-top:4px;padding-bottom:4px}
+  }
+
+  /* ---------- painéis ---------- */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
   .modal-bg.show{display:flex}
-  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(540px,100%);max-height:90vh;max-height:90dvh;overflow:auto}
-  .modal h2{font-family:'Barlow Condensed';margin:0 0 12px;font-size:22px;text-transform:uppercase;letter-spacing:.03em}
-  .modal h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 8px}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(540px,100%);max-height:90vh;max-height:90dvh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+  .modal h2{font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;margin:0;font-size:24px;text-transform:uppercase;letter-spacing:.03em}
   .mhead{display:flex;justify-content:space-between;align-items:center}
-  .row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-  input[type=text],textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;flex:1;min-width:0}
-  textarea{width:100%;height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12px;resize:vertical}
-  .list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
-  .item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
-  .item .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .sec{display:flex;flex-direction:column;gap:8px}
+  .slbl{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--btn);font-size:15px;font-weight:600}
+  .btn:hover{background:var(--btnh)}
+  .btn.primary{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+  .btn.ghost{background:transparent;border-color:var(--dash)}
+  .btn.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+  input[type=text],textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex:1;min-width:0}
+  textarea{width:100%;height:110px;font-family:ui-monospace,Menlo,monospace;font-size:12px;resize:vertical}
+  @media (pointer:coarse){input[type=text],textarea{font-size:16px}}
+  .list{display:flex;flex-direction:column;gap:6px}
+  .item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+  .item .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
   .item .d{font-size:12px;color:var(--muted);font-weight:400}
-  .hint{font-size:13px;color:var(--muted);margin:6px 0 10px;line-height:1.4}
-  .modal img{width:100%;border-radius:8px;display:block;margin-bottom:10px}
-  .toast{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--accent);color:#14200f;padding:9px 14px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+  .item button{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--btn);font-size:14px}
+  .item button.on{background:#ff5a5a;color:#111;border-color:#ff5a5a}
+  .hint{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
+  .modal img{width:100%;border-radius:10px;display:block}
+  .ver{font-size:11px;color:var(--muted);text-align:center}
+
+  /* painel de baixo no telemóvel */
+  .sheet-bg{align-items:flex-end;padding:0}
+  .sheet{width:100%;border-radius:20px 20px 0 0;border-bottom:0;padding:8px 16px max(20px,env(safe-area-inset-bottom));max-height:92dvh}
+  .handle{width:40px;height:5px;border-radius:3px;background:var(--line2);align-self:center;flex-shrink:0}
+  @media (min-width:760px){ .sheet-bg{align-items:center;padding:16px} .sheet{width:min(520px,100%);border-radius:16px;border-bottom:1px solid var(--line)} .handle{display:none} }
+  .tsw{display:flex;gap:10px;flex-wrap:wrap}
+  .tsw button,.tsw label{width:36px;height:36px;border-radius:50%;border:2px solid var(--line2);padding:0;position:relative;flex-shrink:0}
+  .tsw button.on{border:3px solid var(--accent)}
+  .tsw label{border:2px dashed var(--dash);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;overflow:hidden}
+  .tsw label.on{border:3px solid var(--accent)}
+  .tsw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+  .forms{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .forms button{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--btn);font-size:14px;padding:0}
+  .forms button.on{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}
+  @media (max-width:380px){ .forms{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .switch{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;border:0;background:transparent;padding:0}
+  .switch .tr{width:46px;height:28px;border-radius:14px;background:var(--line2);position:relative;transition:background .15s}
+  .switch .tr::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:left .15s}
+  .switch[aria-checked="true"] .tr{background:var(--accent)}
+  .switch[aria-checked="true"] .tr::after{left:21px;background:var(--ink)}
+  .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+  .seg button{height:42px;border-radius:9px;border:0;background:transparent;font-size:15px}
+  .seg button.on{background:var(--accent);color:var(--ink);font-weight:700}
+
+  .toast{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--accent);color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
-  .primary{background:var(--accent);color:#14200f;border-color:var(--accent);font-weight:600}
-  .primary:hover{background:#d6f78a}
 </style>
 </head>
 <body>
-<header class="bar">
-  <div class="brand">Quadro <span>Tático</span></div>
 
-  <div class="group">
-    <span class="lbl">Vista</span>
-    <button data-view="full">Campo inteiro</button>
-    <button data-view="half">Meio-campo</button>
-  </div>
-
-  <div class="group">
-    <span class="lbl">Equipa</span>
-    <input type="color" id="colorA" title="Cor da equipa">
-    <select id="formA" title="Sistema da equipa"></select>
-  </div>
-
-  <div class="group">
-    <span class="lbl">Adversário</span>
-    <input type="color" id="colorB" title="Cor do adversário">
-    <select id="formB" title="Sistema do adversário"></select>
-    <button id="toggleB">Visível</button>
-  </div>
-
-  <div class="group">
-    <span class="lbl">Ferramenta</span>
-    <button data-tool="move">Mover</button>
-    <button data-tool="pass">Passe</button>
-    <button data-tool="run">Movimento</button>
-    <button data-tool="line">Linha</button>
-    <button data-tool="zone">Zona</button>
-    <button data-tool="erase">Borracha</button>
-  </div>
-
-  <div class="group">
-    <span class="lbl">Cor</span>
-    <button class="swatch" data-color="#ffffff" style="background:#ffffff" title="Branco"></button>
-    <button class="swatch" data-color="#ffd43b" style="background:#ffd43b" title="Amarelo"></button>
-    <button class="swatch" data-color="#ff5a5a" style="background:#ff5a5a" title="Vermelho"></button>
-    <button class="swatch" data-color="#111111" style="background:#111111" title="Preto"></button>
-  </div>
-
-  <div class="group">
-    <button id="undo" title="Ctrl+Z">Anular</button>
-    <button id="clearDraw">Limpar desenhos</button>
-    <button id="reset">Repor posições</button>
-  </div>
-
-  <div class="group">
-    <button id="openPlays">Jogadas</button>
-    <button id="openImg">Imagem</button>
-  </div>
+<!-- ===== Topo ===== -->
+<header class="top">
+  <button class="ib" id="openMenu" aria-label="Menu: guardar, jogadas, cópia de segurança">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <button class="title" id="titleBtn" aria-label="Abrir menu da jogada">
+    <b id="playTitle">Jogada sem nome</b>
+    <span id="playSub">4-3-3 vs 4-4-2</span>
+  </button>
+  <div class="spacer"></div>
+  <button class="pill" id="openTeams">
+    <svg class="i" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3Z"/></svg>Equipas
+  </button>
+  <button class="ib" id="undo" aria-label="Anular" title="Anular (Ctrl+Z)">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+  </button>
+  <button class="ib" id="openImg" aria-label="Partilhar imagem">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+  </button>
 </header>
 
+<!-- ===== Campo ===== -->
 <main>
   <svg id="pitch" xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 1110 740" preserveAspectRatio="xMidYMid meet" data-tool="move">
     <defs id="defs"></defs>
@@ -135,74 +181,160 @@
     </g>
   </svg>
 </main>
-<div class="steps">
-  <button id="stepPrev" title="Passo anterior">◀</button>
-  <span id="stepLbl">Passo 1/1</span>
-  <button id="stepNext" title="Passo seguinte">▶</button>
-  <button id="stepAdd">+ Passo</button>
-  <button id="stepDel">Apagar passo</button>
-  <button class="primary" id="play">▶ Reproduzir</button>
-</div>
-<div class="foot">Passo 1: posição inicial · "+ Passo" e arrasta os jogadores e a bola para onde vão · Reproduzir anima a jogada · Toque duplo num jogador muda o número · v4</div>
 
-<!-- Jogadas -->
-<div class="modal-bg" id="mPlays">
-  <div class="modal">
-    <div class="mhead"><h2>Jogadas</h2><button data-close>Fechar</button></div>
-    <div class="row">
-      <input type="text" id="playName" placeholder="Nome (ex.: Saída de bola 4-3-3)" maxlength="60">
-      <button class="primary" id="savePlay">Guardar atual</button>
+<!-- ===== Passos ===== -->
+<div class="time">
+  <button class="play" id="play" aria-label="Reproduzir a jogada">
+    <svg id="playIco" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+    <span class="wide" id="playTxt">Reproduzir</span>
+  </button>
+  <span class="steps-lbl wide">Passos</span>
+  <div id="chips"></div>
+  <button class="del" id="stepDel" aria-label="Apagar passo atual">
+    <svg class="i" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+    <span class="wide">Apagar passo</span>
+  </button>
+</div>
+
+<!-- ===== Ferramentas ===== -->
+<nav class="tools" aria-label="Ferramentas">
+  <button class="tool" data-tool="move">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mover
+  </button>
+  <button class="tool" data-tool="pass">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 18 6" stroke-dasharray="3 3"/><path d="M11 6h7v7"/></svg>Passe
+  </button>
+  <button class="tool" data-tool="run">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 18 6M11 6h7v7"/></svg>Movimento
+  </button>
+  <button class="tool" data-tool="line">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19 19 5"/></svg>Linha
+  </button>
+  <button class="tool" data-tool="zone">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>Zona
+  </button>
+  <button class="tool" data-tool="erase">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4 5 5-9 9H6l-2-2 11-12ZM9 18h11"/></svg>Apagar
+  </button>
+  <button class="tool" id="colorCycle" aria-label="Cor do traço">
+    <span class="dot" id="colorDot"></span>Cor
+  </button>
+  <div class="sep"></div>
+  <span class="clbl">Cor</span>
+  <div class="swatches">
+    <button class="sw" data-color="#ffffff" style="background:#ffffff" aria-label="Branco"></button>
+    <button class="sw" data-color="#ffd43b" style="background:#ffd43b" aria-label="Amarelo"></button>
+    <button class="sw" data-color="#ff5a5a" style="background:#ff5a5a" aria-label="Vermelho"></button>
+    <button class="sw" data-color="#111111" style="background:#111111" aria-label="Preto"></button>
+  </div>
+</nav>
+
+<!-- ===== Menu ===== -->
+<div class="modal-bg sheet-bg" id="mMenu">
+  <div class="modal sheet">
+    <div class="handle"></div>
+    <div class="mhead"><h2>Jogada</h2><button class="btn" data-close>Fechar</button></div>
+    <div class="sec">
+      <span class="slbl">Guardar</span>
+      <div class="row">
+        <input type="text" id="playName" placeholder="Nome (ex.: Saída de bola 4-3-3)" maxlength="60">
+        <button class="btn primary" id="savePlay">Guardar</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="newPlay">Nova jogada</button>
+        <button class="btn" id="clearDraw">Limpar desenhos</button>
+      </div>
     </div>
-    <div class="list" id="playList"></div>
-    <h3>Cópia de segurança</h3>
-    <p class="hint">As jogadas ficam guardadas só neste navegador. Exporta de vez em quando e guarda o texto numa nota, ou cola-o noutro dispositivo e importa.</p>
-    <div class="row">
-      <button id="downloadBackup">Descarregar ficheiro</button>
-      <button id="openBackup">Abrir ficheiro</button>
-      <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    <div class="sec">
+      <span class="slbl">Jogadas guardadas</span>
+      <div class="list" id="playList"></div>
     </div>
-    <textarea id="backup" placeholder="Alternativa: carrega em Exportar e copia o texto, ou cola aqui uma cópia para importar."></textarea>
-    <div class="row" style="margin-top:8px">
-      <button id="exportPlays">Exportar</button>
-      <button id="copyBackup">Copiar</button>
-      <button id="importPlays">Importar</button>
+    <div class="sec">
+      <span class="slbl">Cópia de segurança</span>
+      <p class="hint">As jogadas ficam só neste aparelho. Descarrega o ficheiro de vez em quando, ou usa-o para passar as jogadas para outro aparelho.</p>
+      <div class="row">
+        <button class="btn" id="downloadBackup">Descarregar ficheiro</button>
+        <button class="btn" id="openBackup">Abrir ficheiro</button>
+        <input type="file" id="fileIn" accept=".json,application/json" hidden>
+      </div>
+      <textarea id="backup" placeholder="Alternativa: Exportar e copiar o texto, ou colar aqui uma cópia e Importar."></textarea>
+      <div class="row">
+        <button class="btn" id="exportPlays">Exportar</button>
+        <button class="btn" id="copyBackup">Copiar</button>
+        <button class="btn" id="importPlays">Importar</button>
+      </div>
+    </div>
+    <div class="ver">Quadro Tático · v5</div>
+  </div>
+</div>
+
+<!-- ===== Equipas ===== -->
+<div class="modal-bg sheet-bg" id="mTeams">
+  <div class="modal sheet">
+    <div class="handle"></div>
+    <div class="mhead"><h2>Equipas</h2><button class="btn" data-close>Fechar</button></div>
+    <div class="sec">
+      <span class="slbl">A tua equipa</span>
+      <div class="tsw" data-team="A"></div>
+      <div class="forms" data-team="A"></div>
+    </div>
+    <div class="sec">
+      <div class="row" style="justify-content:space-between">
+        <span class="slbl">Adversário</span>
+        <button class="switch" id="toggleB" role="switch" aria-checked="true">Mostrar <span class="tr"></span></button>
+      </div>
+      <div class="tsw" data-team="B"></div>
+      <div class="forms" data-team="B"></div>
+    </div>
+    <div class="sec">
+      <span class="slbl">Vista</span>
+      <div class="seg">
+        <button data-view="full">Campo inteiro</button>
+        <button data-view="half">Meio-campo</button>
+      </div>
+    </div>
+    <div class="sec">
+      <button class="btn ghost" id="reset">Repor posições</button>
+      <p class="hint" style="text-align:center">Volta ao sistema escolhido e apaga os passos. Anular desfaz.</p>
     </div>
   </div>
 </div>
 
-<!-- Imagem -->
+<!-- ===== Imagem ===== -->
 <div class="modal-bg" id="mImg">
   <div class="modal">
-    <div class="mhead"><h2>Imagem</h2><button data-close>Fechar</button></div>
+    <div class="mhead"><h2>Imagem</h2><button class="btn" data-close>Fechar</button></div>
     <img id="imgOut" alt="Quadro tático exportado">
-    <p class="hint">Mantém o dedo na imagem (ou clica com o botão direito) e escolhe Guardar ou Copiar, para depois a mandares no grupo da equipa.</p>
+    <p class="hint">Se os botões não funcionarem, mantém o dedo na imagem (ou botão direito) e escolhe Guardar ou Copiar.</p>
     <div class="row">
-      <button class="primary" id="shareImg">Partilhar</button>
-      <button id="downloadImg">Descarregar</button>
-      <button id="copyImg">Copiar imagem</button>
+      <button class="btn primary" id="shareImg">Partilhar</button>
+      <button class="btn" id="downloadImg">Descarregar</button>
+      <button class="btn" id="copyImg">Copiar imagem</button>
     </div>
   </div>
 </div>
 
-<!-- Editar jogador -->
+<!-- ===== Editar jogador ===== -->
 <div class="modal-bg" id="mEdit">
   <div class="modal" style="width:min(340px,100%)">
     <h2>Jogador</h2>
-    <div class="row"><input type="text" id="editNum" maxlength="3" placeholder="Número ou letra"></div>
+    <input type="text" id="editNum" maxlength="3" placeholder="Número ou letra">
     <div class="row">
-      <button class="primary" id="editSave">Guardar</button>
-      <button data-close>Cancelar</button>
+      <button class="btn primary" id="editSave">Guardar</button>
+      <button class="btn" data-close>Cancelar</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 (() => {
   const W = 1050, H = 680;
   const VB = { full: [-30, -30, 1110, 740], half: [495, -30, 585, 740] };
+  const VBP = { full: [-30, -30, 740, 1110], half: [-30, -30, 740, 585] };
   const COLORS = ['#ffffff', '#ffd43b', '#ff5a5a', '#111111'];
+  const TEAM_COLORS = ['#e03a3a', '#2f6fe0', '#f2f2f2', '#f5c518', '#1f9d55', '#1a1a1a'];
   const KEY_CUR = 'quadroTatico.atual', KEY_PLAYS = 'quadroTatico.jogadas';
 
   // Posições para a equipa que ataca da esquerda para a direita: [x, y, número]
@@ -216,22 +348,13 @@
   };
 
   const $ = s => document.querySelector(s);
-  const world = document.getElementById('world');
-  let portrait = false;
-  // Em pé: campo na vertical, a tua equipa a atacar para cima
-  const VBP = { full: [-30, -30, 740, 1110], half: [-30, -30, 740, 585] };
-  function applyOrientation() {
-    const m = document.querySelector('main');
-    portrait = m.clientHeight > m.clientWidth * 1.05;
-    if (portrait) world.setAttribute('transform', 'translate(0 1050) rotate(-90)');
-    else world.removeAttribute('transform');
-  }
-  const vbFor = () => (portrait ? VBP : VB)[state.view];
-  const tokTf = (x, y) => `translate(${r1(x)} ${r1(y)})${portrait ? ' rotate(90)' : ''}`;
-  const svg = $('#pitch'), gField = $('#field'), gDraw = $('#draw'), gPrev = $('#preview'), gTok = $('#tokens'), gTrail = $('#trails'), defs = $('#defs');
+  const $$ = s => document.querySelectorAll(s);
+  const world = $('#world'), svg = $('#pitch'), gField = $('#field'), gDraw = $('#draw'), gPrev = $('#preview'),
+        gTok = $('#tokens'), gTrail = $('#trails'), defs = $('#defs');
 
   let state, undoStack = [], tool = 'move', strokeColor = '#ffffff';
-  let drag = null, cur = null, lastTap = {}, editingId = null, lastCanvas = null, lastBlob = null;
+  let drag = null, cur = null, lastTap = {}, editingId = null, lastCanvas = null, lastBlob = null, playing = null;
+  let portrait = false, bigTok = false;
 
   // ---------- util ----------
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -243,7 +366,7 @@
   }
   function toast(msg) {
     const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400);
   }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -251,6 +374,18 @@
     const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
     return p.matrixTransform(world.getScreenCTM().inverse());
   }
+
+  // ---------- orientação ----------
+  function applyOrientation() {
+    const m = $('main');
+    portrait = m.clientHeight > m.clientWidth * 1.05;
+    bigTok = Math.min(window.innerWidth, window.innerHeight) < 600;
+    if (portrait) world.setAttribute('transform', 'translate(0 1050) rotate(-90)');
+    else world.removeAttribute('transform');
+  }
+  const vbFor = () => (portrait ? VBP : VB)[state.view];
+  const tokTf = (x, y) => `translate(${r1(x)} ${r1(y)})${portrait ? ' rotate(90)' : ''}`;
+  const R = () => bigTok ? 25 : 19;
 
   // ---------- estado ----------
   function teamPositions(team, form, view) {
@@ -262,22 +397,23 @@
     });
   }
   const ballPos = view => view === 'half' ? { x: 780, y: 340 } : { x: 525, y: 340 };
-  function freshPlayers() {
-    return [...teamPositions('A', state.formA, state.view), ...teamPositions('B', state.formB, state.view)];
-  }
-  function defaultState() {
-    state = { view: 'full', formA: '4-3-3', formB: '4-4-2', showB: true, colorA: '#e03a3a', colorB: '#2f6fe0', players: [], ball: ballPos('full'), drawings: [] };
-    state.players = freshPlayers();
+  const freshPlayers = () => [...teamPositions('A', state.formA, state.view), ...teamPositions('B', state.formB, state.view)];
+  function newState(base) {
+    const s = { name: '', view: 'full', formA: '4-3-3', formB: '4-4-2', showB: true, colorA: '#e03a3a', colorB: '#2f6fe0', players: [], ball: null, drawings: [] };
+    if (base) ['view', 'formA', 'formB', 'showB', 'colorA', 'colorB'].forEach(k => { s[k] = base[k]; });
+    state = s; state.players = freshPlayers(); state.ball = ballPos(state.view);
     return state;
   }
-  function valid(s) { return s && Array.isArray(s.players) && Array.isArray(s.drawings) && s.ball && FORMS[s.formA] && FORMS[s.formB] && VB[s.view]; }
+  const valid = s => s && Array.isArray(s.players) && Array.isArray(s.drawings) && s.ball && FORMS[s.formA] && FORMS[s.formB] && VB[s.view];
 
   function pushUndo() { undoStack.push(JSON.stringify(state)); if (undoStack.length > 80) undoStack.shift(); }
   function undo() {
+    if (playing) return;
     if (!undoStack.length) { toast('Nada para anular'); return; }
     state = JSON.parse(undoStack.pop()); commit();
   }
-  // ---------- passos (animação) ----------
+
+  // ---------- passos ----------
   function snap() {
     const p = {}; state.players.forEach(q => { p[q.id] = [q.x, q.y]; });
     return { p, b: [state.ball.x, state.ball.y] };
@@ -299,7 +435,7 @@
     lsSet(KEY_CUR, JSON.stringify(state)); render();
   }
 
-  // ---------- desenho do campo ----------
+  // ---------- desenho ----------
   function buildDefs() {
     defs.innerHTML = COLORS.map(c =>
       `<marker id="ah${c.slice(1)}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`
@@ -309,23 +445,13 @@
     let s = `<rect x="-200" y="-200" width="1450" height="1080" fill="#1c5a33"/>`;
     for (let i = 0; i < 10; i++) s += `<rect x="${i * 105}" y="0" width="105" height="680" fill="${i % 2 ? '#2b7744' : '#2f7f49'}"/>`;
     s += `<g fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.9">
-      <rect x="0" y="0" width="1050" height="680"/>
-      <line x1="525" y1="0" x2="525" y2="680"/>
-      <circle cx="525" cy="340" r="91.5"/>
-      <rect x="0" y="138.5" width="165" height="403"/>
-      <rect x="0" y="248.5" width="55" height="183"/>
-      <path d="M165 266.9 A91.5 91.5 0 0 1 165 413.1"/>
-      <rect x="885" y="138.5" width="165" height="403"/>
-      <rect x="995" y="248.5" width="55" height="183"/>
-      <path d="M885 266.9 A91.5 91.5 0 0 0 885 413.1"/>
-      <path d="M0 10 A10 10 0 0 0 10 0"/><path d="M1040 0 A10 10 0 0 0 1050 10"/>
-      <path d="M1050 670 A10 10 0 0 0 1040 680"/><path d="M10 680 A10 10 0 0 0 0 670"/>
-      <rect x="-20" y="303.4" width="20" height="73.2" fill="#ffffff" fill-opacity="0.15"/>
-      <rect x="1050" y="303.4" width="20" height="73.2" fill="#ffffff" fill-opacity="0.15"/>
+      <rect x="0" y="0" width="1050" height="680"/><line x1="525" y1="0" x2="525" y2="680"/><circle cx="525" cy="340" r="91.5"/>
+      <rect x="0" y="138.5" width="165" height="403"/><rect x="0" y="248.5" width="55" height="183"/><path d="M165 266.9 A91.5 91.5 0 0 1 165 413.1"/>
+      <rect x="885" y="138.5" width="165" height="403"/><rect x="995" y="248.5" width="55" height="183"/><path d="M885 266.9 A91.5 91.5 0 0 0 885 413.1"/>
+      <path d="M0 10 A10 10 0 0 0 10 0"/><path d="M1040 0 A10 10 0 0 0 1050 10"/><path d="M1050 670 A10 10 0 0 0 1040 680"/><path d="M10 680 A10 10 0 0 0 0 670"/>
+      <rect x="-20" y="303.4" width="20" height="73.2" fill="#ffffff" fill-opacity="0.15"/><rect x="1050" y="303.4" width="20" height="73.2" fill="#ffffff" fill-opacity="0.15"/>
     </g>
-    <g fill="#ffffff" fill-opacity="0.9">
-      <circle cx="525" cy="340" r="4"/><circle cx="110" cy="340" r="3.5"/><circle cx="940" cy="340" r="3.5"/>
-    </g>`;
+    <g fill="#ffffff" fill-opacity="0.9"><circle cx="525" cy="340" r="4"/><circle cx="110" cy="340" r="3.5"/><circle cx="940" cy="340" r="3.5"/></g>`;
     gField.innerHTML = s;
   }
 
@@ -336,87 +462,113 @@
       return `<g${attr}><rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="8" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-width="3" stroke-dasharray="10 8"/></g>`;
     }
     const L = `x1="${r1(d.x1)}" y1="${r1(d.y1)}" x2="${r1(d.x2)}" y2="${r1(d.y2)}"`;
+    const sw = bigTok ? 5 : 4;
     const dash = d.type === 'pass' ? ' stroke-dasharray="14 10"' : '';
     const mk = d.type === 'line' ? '' : ` marker-end="url(#ah${c.slice(1)})"`;
-    return `<g${attr}><line ${L} stroke="transparent" stroke-width="26"/><line ${L} stroke="${c}" stroke-width="4" stroke-linecap="round"${dash}${mk}/></g>`;
+    return `<g${attr}><line ${L} stroke="transparent" stroke-width="30"/><line ${L} stroke="${c}" stroke-width="${sw}" stroke-linecap="round"${dash}${mk}/></g>`;
   }
-  function renderDrawings() { gDraw.innerHTML = state.drawings.map((d, i) => shapeSVG(d, i)).join(''); }
-  function renderPreview() { gPrev.innerHTML = cur ? shapeSVG(cur, null) : ''; }
+  const renderDrawings = () => { gDraw.innerHTML = state.drawings.map((d, i) => shapeSVG(d, i)).join(''); };
+  const renderPreview = () => { gPrev.innerHTML = cur ? shapeSVG(cur, null) : ''; };
 
   function renderTokens() {
-    let h = '';
+    const r = R(); let h = '';
     for (const p of state.players) {
       if (p.team === 'B' && !state.showB) continue;
       const col = p.team === 'A' ? state.colorA : state.colorB;
       const gk = p.id === 'A0' || p.id === 'B0';
-      const fs = p.num.length > 2 ? 13 : p.num.length > 1 ? 16 : 18;
+      const fs = Math.round((p.num.length > 2 ? 13 : p.num.length > 1 ? 16 : 18) * r / 19);
       h += `<g class="tok" data-id="${p.id}" transform="${tokTf(p.x, p.y)}">
-        <circle cy="3" r="19" fill="#000000" fill-opacity="0.25"/>
-        <circle r="19" fill="${col}" stroke="${gk ? '#ffd43b' : '#ffffff'}" stroke-width="3"/>
-        <text y="${fs / 3 + 0.5}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${fs}" font-weight="700" fill="${txtColor(col)}">${esc(p.num)}</text></g>`;
+        <circle r="${r + 12}" fill="transparent"/>
+        <circle cy="3" r="${r}" fill="#000000" fill-opacity="0.25"/>
+        <circle r="${r}" fill="${col}" stroke="${gk ? '#ffd43b' : '#ffffff'}" stroke-width="${bigTok ? 3.5 : 3}"/>
+        <text y="${r1(fs / 3 + 0.5)}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${fs}" font-weight="700" fill="${txtColor(col)}">${esc(p.num)}</text></g>`;
     }
-    const b = state.ball;
+    const b = state.ball, br = bigTok ? 13 : 10;
     h += `<g class="tok" data-id="ball" transform="${tokTf(b.x, b.y)}">
-      <circle cy="2" r="10" fill="#000000" fill-opacity="0.25"/>
-      <circle r="10" fill="#ffffff" stroke="#111111" stroke-width="2"/><circle r="3.5" fill="#111111"/></g>`;
+      <circle r="${br + 14}" fill="transparent"/>
+      <circle cy="2" r="${br}" fill="#000000" fill-opacity="0.25"/>
+      <circle r="${br}" fill="#ffffff" stroke="#111111" stroke-width="2"/><circle r="${r1(br * 0.35)}" fill="#111111"/></g>`;
     gTok.innerHTML = h;
   }
 
-  // rasto do passo anterior até ao atual
   function renderTrails() {
     if (!state.steps || state.cur === 0) { gTrail.innerHTML = ''; return; }
-    const prev = state.steps[state.cur - 1]; let h = '';
-    const add = (x0, y0, x1, y1, col, r) => {
+    const prev = state.steps[state.cur - 1], r = R(); let h = '';
+    const add = (x0, y0, x1, y1, col, rr) => {
       if (Math.hypot(x1 - x0, y1 - y0) < 6) return;
       h += `<line x1="${r1(x0)}" y1="${r1(y0)}" x2="${r1(x1)}" y2="${r1(y1)}" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>`;
-      h += `<circle cx="${r1(x0)}" cy="${r1(y0)}" r="${r}" fill="${col}" fill-opacity="0.3" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>`;
+      h += `<circle cx="${r1(x0)}" cy="${r1(y0)}" r="${rr}" fill="${col}" fill-opacity="0.3" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>`;
     };
     for (const q of state.players) {
       if (q.team === 'B' && !state.showB) continue;
-      const v = prev.p[q.id]; if (v) add(v[0], v[1], q.x, q.y, q.team === 'A' ? state.colorA : state.colorB, 17);
+      const v = prev.p[q.id]; if (v) add(v[0], v[1], q.x, q.y, q.team === 'A' ? state.colorA : state.colorB, r - 2);
     }
-    add(prev.b[0], prev.b[1], state.ball.x, state.ball.y, '#ffffff', 9);
+    add(prev.b[0], prev.b[1], state.ball.x, state.ball.y, '#ffffff', bigTok ? 12 : 9);
     gTrail.innerHTML = h;
   }
 
-  function syncSteps() {
-    const n = state.steps ? state.steps.length : 1, c = state.cur || 0;
-    $('#stepLbl').textContent = `Passo ${c + 1}/${n}`;
-    $('#stepPrev').disabled = c === 0 || !!playing;
-    $('#stepNext').disabled = c >= n - 1 || !!playing;
-    $('#stepDel').disabled = n <= 1 || !!playing;
-    $('#stepAdd').disabled = !!playing;
-    $('#play').textContent = playing ? '■ Parar' : '▶ Reproduzir';
+  // ---------- interface ----------
+  const PLAY_ICO = '<path d="M7 4.5v15l13-7.5z"/>', STOP_ICO = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
+  function renderChips(activeIdx) {
+    const n = state.steps ? state.steps.length : 1, c = activeIdx ?? state.cur ?? 0;
+    let h = '';
+    for (let i = 0; i < n; i++) h += `<button class="chip${i === c ? ' on' : ''}" data-step="${i}" aria-label="Passo ${i + 1}"${playing ? ' disabled' : ''}>${i + 1}</button>`;
+    h += `<button class="chip add" id="stepAdd" aria-label="Novo passo" title="Novo passo"${playing ? ' disabled' : ''}><svg class="i" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
+    $('#chips').innerHTML = h;
+    const on = $('#chips .chip.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-
+  function syncSteps() {
+    renderChips();
+    const n = state.steps ? state.steps.length : 1;
+    $('#stepDel').disabled = n <= 1 || !!playing;
+    $('#playIco').innerHTML = playing ? STOP_ICO : PLAY_ICO;
+    $('#playTxt').textContent = playing ? 'Parar' : 'Reproduzir';
+    $('#play').setAttribute('aria-label', playing ? 'Parar' : 'Reproduzir a jogada');
+  }
+  function renderTeams() {
+    for (const team of ['A', 'B']) {
+      const col = team === 'A' ? state.colorA : state.colorB, form = team === 'A' ? state.formA : state.formB;
+      const custom = !TEAM_COLORS.includes(col);
+      $(`.tsw[data-team="${team}"]`).innerHTML =
+        TEAM_COLORS.map(c => `<button data-tc="${c}" class="${c === col ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('') +
+        `<label class="${custom ? 'on' : ''}" style="${custom ? 'background:' + col : ''}" title="Outra cor">${custom ? '' : '+'}<input type="color" value="${col}" aria-label="Outra cor"></label>`;
+      $(`.forms[data-team="${team}"]`).innerHTML =
+        Object.keys(FORMS).map(f => `<button data-form="${f}" class="${f === form ? 'on' : ''}">${f}</button>`).join('');
+    }
+    $('#toggleB').setAttribute('aria-checked', state.showB ? 'true' : 'false');
+    $$('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+  }
   function syncUI() {
     syncSteps();
-    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
-    document.querySelectorAll('[data-tool]').forEach(b => { if (b.tagName === 'BUTTON') b.classList.toggle('on', b.dataset.tool === tool); });
-    document.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === strokeColor));
-    $('#formA').value = state.formA; $('#formB').value = state.formB;
-    $('#colorA').value = state.colorA; $('#colorB').value = state.colorB;
-    const tb = $('#toggleB'); tb.classList.toggle('on', state.showB); tb.textContent = state.showB ? 'Visível' : 'Escondido';
+    $$('[data-tool]').forEach(b => { if (b.tagName === 'BUTTON') b.classList.toggle('on', b.dataset.tool === tool); });
+    $$('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === strokeColor));
+    $('#colorDot').style.background = strokeColor;
+    $('#playTitle').textContent = state.name || 'Jogada sem nome';
+    $('#playSub').textContent = `${state.formA} vs ${state.showB ? state.formB : 'sem adversário'}`;
+    if ($('#mTeams').classList.contains('show')) renderTeams();
     svg.dataset.tool = tool;
   }
-
   function render() {
     applyOrientation();
     svg.setAttribute('viewBox', vbFor().join(' '));
     renderDrawings(); renderPreview(); renderTrails(); renderTokens(); syncUI();
   }
 
+  // ---------- passos: navegação ----------
   function goStep(k) {
     ensureSteps(); if (k < 0 || k >= state.steps.length || k === state.cur) return;
     state.steps[state.cur] = snap(); state.cur = k; applySnap(state.steps[k]); commit();
   }
-  $('#stepPrev').addEventListener('click', () => goStep(state.cur - 1));
-  $('#stepNext').addEventListener('click', () => goStep(state.cur + 1));
-  $('#stepAdd').addEventListener('click', () => {
+  function addStep() {
     pushUndo(); ensureSteps(); state.steps[state.cur] = snap();
     state.steps.splice(state.cur + 1, 0, snap()); state.cur++;
-    if (tool !== 'move') tool = 'move';
+    tool = 'move';
     commit(); toast(`Passo ${state.cur + 1}: arrasta os jogadores e a bola para a nova posição`);
+  }
+  $('#chips').addEventListener('click', e => {
+    if (playing) return;
+    const s = e.target.closest('[data-step]'); if (s) { goStep(+s.dataset.step); return; }
+    if (e.target.closest('#stepAdd')) addStep();
   });
   $('#stepDel').addEventListener('click', () => {
     ensureSteps(); if (state.steps.length <= 1) return;
@@ -424,8 +576,7 @@
     state.cur = Math.min(state.cur, state.steps.length - 1); applySnap(state.steps[state.cur]); commit();
   });
 
-  // reprodução
-  let playing = null;
+  // ---------- reprodução ----------
   const ease = f => f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
   function stopPlay(finalStep) {
     if (!playing) return;
@@ -435,7 +586,7 @@
   $('#play').addEventListener('click', () => {
     if (playing) { stopPlay(state.cur); return; }
     ensureSteps(); state.steps[state.cur] = snap();
-    if (state.steps.length < 2) { toast('Cria pelo menos 2 passos com "+ Passo"'); return; }
+    if (state.steps.length < 2) { toast('Cria pelo menos 2 passos com o botão +'); return; }
     const S = state.steps, DUR = 1000, HOLD = 350, t0 = performance.now();
     state.cur = 0; applySnap(S[0]); render();
     gTrail.innerHTML = ''; svg.classList.add('playing');
@@ -447,18 +598,17 @@
       if (i >= S.length - 1) { stopPlay(S.length - 1); return; }
       const f = ease(t - i), A = S[i], B = S[i + 1];
       for (const id in els) {
-        let a, b;
-        if (id === 'ball') { a = A.b; b = B.b; } else { a = A.p[id]; b = B.p[id]; }
+        const a = id === 'ball' ? A.b : A.p[id], b = id === 'ball' ? B.b : B.p[id];
         if (!a || !b) continue;
         els[id].setAttribute('transform', tokTf(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f));
       }
-      if (state.cur !== i) { state.cur = i; $('#stepLbl').textContent = `Passo ${i + 1}/${S.length}`; }
+      if (state.cur !== i) { state.cur = i; renderChips(i); }
       playing.raf = requestAnimationFrame(frame);
     };
     playing.raf = requestAnimationFrame(frame);
   });
 
-  // ---------- interação no campo ----------
+  // ---------- campo: tocar, arrastar, desenhar ----------
   svg.addEventListener('pointerdown', e => {
     if (e.button && e.button !== 0) return;
     const p = pt(e);
@@ -482,7 +632,6 @@
     try { svg.setPointerCapture(e.pointerId); } catch (_) {}
     renderPreview();
   });
-
   svg.addEventListener('pointermove', e => {
     if (drag) {
       const p = pt(e);
@@ -494,7 +643,6 @@
       const p = pt(e); cur.x2 = p.x; cur.y2 = p.y; renderPreview();
     }
   });
-
   function endPointer() {
     if (drag) {
       if (drag.moved) {
@@ -518,50 +666,65 @@
   svg.addEventListener('pointerup', endPointer);
   svg.addEventListener('pointercancel', endPointer);
 
-  // ---------- barra ----------
-  const formOpts = Object.keys(FORMS).map(f => `<option value="${f}">${f}</option>`).join('');
-  $('#formA').innerHTML = formOpts; $('#formB').innerHTML = formOpts;
+  // ---------- ferramentas ----------
+  $$('button[data-tool]').forEach(b => b.addEventListener('click', () => { tool = b.dataset.tool; syncUI(); }));
+  function setColor(c) { strokeColor = c; if (tool === 'move' || tool === 'erase') tool = 'run'; syncUI(); }
+  $$('[data-color]').forEach(b => b.addEventListener('click', () => setColor(b.dataset.color)));
+  $('#colorCycle').addEventListener('click', () => {
+    const next = COLORS[(COLORS.indexOf(strokeColor) + 1) % COLORS.length];
+    setColor(next);
+    toast(`Cor: ${{ '#ffffff': 'branco', '#ffd43b': 'amarelo', '#ff5a5a': 'vermelho', '#111111': 'preto' }[next]}`);
+  });
+  $('#undo').addEventListener('click', undo);
 
-  document.querySelectorAll('button[data-view]').forEach(b => b.addEventListener('click', () => {
+  // ---------- painéis ----------
+  const openM = id => $(id).classList.add('show');
+  const closeAll = () => $$('.modal-bg.show').forEach(m => m.classList.remove('show'));
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.modal-bg').classList.remove('show')));
+  $$('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+  document.addEventListener('keydown', e => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); }
+    if (!typing && !playing && !$('.modal-bg.show')) {
+      if (e.key === 'ArrowLeft') goStep(state.cur - 1);
+      if (e.key === 'ArrowRight') goStep(state.cur + 1);
+    }
+    if (e.key === 'Escape') closeAll();
+  });
+
+  // equipas
+  $('#openTeams').addEventListener('click', () => { if (playing) return; renderTeams(); openM('#mTeams'); });
+  function changeForm(team, val) {
+    if ((team === 'A' ? state.formA : state.formB) === val) return;
+    pushUndo();
+    if (team === 'A') state.formA = val; else state.formB = val;
+    state.players = state.players.filter(p => p.team !== team).concat(teamPositions(team, val, state.view));
+    dropSteps(); commit();
+  }
+  function setTeamColor(team, c, live) {
+    if (!live) pushUndo();
+    if (team === 'A') state.colorA = c; else state.colorB = c;
+    if (live) { renderTokens(); renderTrails(); } else commit();
+  }
+  $('#mTeams').addEventListener('click', e => {
+    const tc = e.target.closest('[data-tc]'), fm = e.target.closest('[data-form]');
+    const team = e.target.closest('[data-team]')?.dataset.team;
+    if (tc && team) setTeamColor(team, tc.dataset.tc);
+    if (fm && team) changeForm(team, fm.dataset.form);
+  });
+  $('#mTeams').addEventListener('input', e => {
+    if (e.target.type === 'color') setTeamColor(e.target.closest('[data-team]').dataset.team, e.target.value, true);
+  });
+  $('#mTeams').addEventListener('change', e => {
+    if (e.target.type === 'color') { const team = e.target.closest('[data-team]').dataset.team; pushUndo(); setTeamColor(team, e.target.value, true); commit(); }
+  });
+  $('#toggleB').addEventListener('click', () => { pushUndo(); state.showB = !state.showB; commit(); });
+  $$('button[data-view]').forEach(b => b.addEventListener('click', () => {
     if (state.view === b.dataset.view) return;
     pushUndo(); state.view = b.dataset.view; state.players = freshPlayers(); state.ball = ballPos(state.view);
     dropSteps(); commit(); toast('Posições ajustadas à vista. Anular volta atrás.');
   }));
-  document.querySelectorAll('button[data-tool]').forEach(b => b.addEventListener('click', () => { tool = b.dataset.tool; syncUI(); }));
-  document.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => {
-    strokeColor = b.dataset.color; if (tool === 'move' || tool === 'erase') tool = 'run'; syncUI();
-  }));
-  function changeForm(team, val) {
-    pushUndo();
-    if (team === 'A') state.formA = val; else state.formB = val;
-    const fresh = teamPositions(team, val, state.view);
-    state.players = state.players.filter(p => p.team !== team).concat(fresh);
-    dropSteps(); commit();
-  }
-  $('#formA').addEventListener('change', e => changeForm('A', e.target.value));
-  $('#formB').addEventListener('change', e => changeForm('B', e.target.value));
-  $('#colorA').addEventListener('change', e => { pushUndo(); state.colorA = e.target.value; commit(); });
-  $('#colorB').addEventListener('change', e => { pushUndo(); state.colorB = e.target.value; commit(); });
-  $('#colorA').addEventListener('input', e => { state.colorA = e.target.value; renderTokens(); });
-  $('#colorB').addEventListener('input', e => { state.colorB = e.target.value; renderTokens(); });
-  $('#toggleB').addEventListener('click', () => { pushUndo(); state.showB = !state.showB; commit(); });
-  $('#undo').addEventListener('click', undo);
-  $('#clearDraw').addEventListener('click', () => { if (!state.drawings.length) return; pushUndo(); state.drawings = []; commit(); });
   $('#reset').addEventListener('click', () => { pushUndo(); state.players = freshPlayers(); state.ball = ballPos(state.view); dropSteps(); commit(); });
-  document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); }
-    if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !playing) {
-      if (e.key === 'ArrowLeft') goStep(state.cur - 1);
-      if (e.key === 'ArrowRight') goStep(state.cur + 1);
-    }
-    if (e.key === 'Escape') document.querySelectorAll('.modal-bg.show').forEach(m => m.classList.remove('show'));
-  });
-
-  // ---------- modais ----------
-  const openM = id => $(id).classList.add('show');
-  const closeM = el => el.closest('.modal-bg').classList.remove('show');
-  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeM(b)));
-  document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
 
   // editar jogador
   function openEdit(id) {
@@ -577,79 +740,80 @@
   $('#editSave').addEventListener('click', saveEdit);
   $('#editNum').addEventListener('keydown', e => { if (e.key === 'Enter') saveEdit(); });
 
-  // jogadas
+  // menu e jogadas
   function loadPlays() { try { const a = JSON.parse(lsGet(KEY_PLAYS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function storePlays(a) { return lsSet(KEY_PLAYS, JSON.stringify(a)); }
+  const storePlays = a => lsSet(KEY_PLAYS, JSON.stringify(a));
   function renderPlays() {
     const plays = loadPlays();
     $('#playList').innerHTML = plays.length
       ? plays.map((p, i) => `<div class="item"><div class="n">${esc(p.name)}<div class="d">${esc(new Date(p.date).toLocaleString('pt-PT'))}</div></div><button data-open="${i}">Abrir</button><button data-del="${i}">Apagar</button></div>`).join('')
-      : '<div class="hint">Ainda não tens jogadas guardadas.</div>';
+      : '<p class="hint">Ainda não tens jogadas guardadas.</p>';
   }
-  $('#openPlays').addEventListener('click', () => { renderPlays(); openM('#mPlays'); });
+  function openMenu() { if (playing) return; $('#playName').value = state.name || ''; renderPlays(); openM('#mMenu'); }
+  $('#openMenu').addEventListener('click', openMenu);
+  $('#titleBtn').addEventListener('click', openMenu);
   $('#savePlay').addEventListener('click', () => {
     const name = $('#playName').value.trim();
-    if (!name) { toast('Dá um nome à jogada'); return; }
-    const plays = loadPlays(); plays.unshift({ name, date: Date.now(), state: JSON.parse(JSON.stringify(state)) });
-    if (storePlays(plays)) { $('#playName').value = ''; renderPlays(); toast('Jogada guardada'); }
-    else toast('Este navegador não deixa guardar. Usa a cópia de segurança.');
+    if (!name) { toast('Dá um nome à jogada'); $('#playName').focus(); return; }
+    state.name = name; ensureSteps(); state.steps[state.cur] = snap();
+    const plays = loadPlays(), copy = JSON.parse(JSON.stringify(state));
+    const at = plays.findIndex(p => p.name === name);
+    if (at >= 0) plays.splice(at, 1);
+    plays.unshift({ name, date: Date.now(), state: copy });
+    if (storePlays(plays)) { commit(); renderPlays(); toast(at >= 0 ? 'Jogada atualizada' : 'Jogada guardada'); }
+    else toast('Este aparelho não deixa guardar. Usa a cópia de segurança.');
+  });
+  $('#newPlay').addEventListener('click', () => { pushUndo(); newState(state); commit(); closeAll(); toast('Nova jogada. Anular volta atrás.'); });
+  $('#clearDraw').addEventListener('click', () => {
+    if (!state.drawings.length) { toast('Não há desenhos'); return; }
+    pushUndo(); state.drawings = []; commit(); closeAll(); toast('Desenhos apagados. Anular volta atrás.');
   });
   $('#playList').addEventListener('click', e => {
     const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
     const plays = loadPlays();
     if (o) {
-      const s = plays[+o.dataset.open]?.state;
-      if (valid(s)) { pushUndo(); state = JSON.parse(JSON.stringify(s)); commit(); $('#mPlays').classList.remove('show'); toast('Jogada aberta'); }
+      const pl = plays[+o.dataset.open], s = pl && pl.state;
+      if (valid(s)) { pushUndo(); state = JSON.parse(JSON.stringify(s)); state.name = state.name || pl.name; commit(); closeAll(); toast('Jogada aberta'); }
     }
     if (d) {
       if (!d.dataset.confirm) { d.dataset.confirm = '1'; d.textContent = 'Confirmar'; d.classList.add('on'); return; }
       plays.splice(+d.dataset.del, 1); storePlays(plays); renderPlays();
     }
   });
-  $('#exportPlays').addEventListener('click', () => {
-    const plays = loadPlays();
-    $('#backup').value = JSON.stringify(plays.length ? plays : [{ name: 'Quadro atual', date: Date.now(), state }]);
-    toast(plays.length ? `${plays.length} jogada(s) exportada(s)` : 'Sem jogadas guardadas: exportei o quadro atual');
-  });
+
+  // cópia de segurança
+  const backupData = () => { const plays = loadPlays(); return JSON.stringify(plays.length ? plays : [{ name: state.name || 'Quadro atual', date: Date.now(), state }]); };
+  function downloadUrl(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  $('#exportPlays').addEventListener('click', () => { $('#backup').value = backupData(); toast('Exportado: agora copia o texto'); });
   $('#copyBackup').addEventListener('click', async () => {
     const ta = $('#backup'); if (!ta.value) { toast('Carrega primeiro em Exportar'); return; }
-    try { await navigator.clipboard.writeText(ta.value); toast('Copiado'); }
-    catch (e) { ta.select(); toast('Texto selecionado: copia manualmente'); }
+    try { await navigator.clipboard.writeText(ta.value); toast('Copiado'); } catch (e) { ta.select(); toast('Texto selecionado: copia manualmente'); }
   });
-  function downloadUrl(url, name) {
-    const a = document.createElement('a'); a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-  }
   $('#downloadBackup').addEventListener('click', () => {
-    const plays = loadPlays();
-    const data = JSON.stringify(plays.length ? plays : [{ name: 'Quadro atual', date: Date.now(), state }]);
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([backupData()], { type: 'application/json' }));
     const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     try { downloadUrl(url, `quadro-tatico-${stamp}.json`); toast('Ficheiro descarregado'); } catch (e) { toast('Não deu para descarregar: usa Exportar'); }
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   });
   $('#openBackup').addEventListener('click', () => $('#fileIn').click());
-  $('#fileIn').addEventListener('change', async e => {
-    const f = e.target.files[0]; if (!f) return;
-    importText(await f.text()); e.target.value = '';
-  });
+  $('#fileIn').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; importText(await f.text()); e.target.value = ''; });
   $('#importPlays').addEventListener('click', () => importText($('#backup').value));
   function importText(text) {
     let arr; try { arr = JSON.parse(text); } catch (e) { toast('Ficheiro ou texto inválido'); return; }
     if (!Array.isArray(arr)) arr = [arr];
     const ok = arr.filter(p => p && p.name && valid(p.state));
     if (!ok.length) { toast('Não encontrei jogadas válidas'); return; }
-    const plays = ok.concat(loadPlays());
-    if (storePlays(plays)) { renderPlays(); toast(`${ok.length} jogada(s) importada(s)`); }
-    else toast('Este navegador não deixa guardar.');
+    if (storePlays(ok.concat(loadPlays()))) { renderPlays(); toast(`${ok.length} jogada(s) importada(s)`); }
+    else toast('Este aparelho não deixa guardar.');
   }
 
   // imagem
   $('#openImg').addEventListener('click', () => {
+    if (playing) return;
     const vb = vbFor(), scale = 2;
     const clone = svg.cloneNode(true);
     clone.querySelector('#preview').innerHTML = '';
-    clone.removeAttribute('data-tool'); clone.removeAttribute('style');
+    clone.removeAttribute('data-tool'); clone.removeAttribute('class');
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     clone.setAttribute('width', vb[2] * scale); clone.setAttribute('height', vb[3] * scale);
     const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
@@ -669,7 +833,7 @@
     if (!lastBlob) { toast('A preparar a imagem, tenta outra vez'); return; }
     const file = new File([lastBlob], 'jogada.png', { type: 'image/png' });
     if (!navigator.canShare || !navigator.canShare({ files: [file] })) { toast('Partilha não suportada aqui: usa Descarregar'); return; }
-    try { await navigator.share({ files: [file], title: 'Jogada' }); }
+    try { await navigator.share({ files: [file], title: state.name || 'Jogada' }); }
     catch (e) { if (e.name !== 'AbortError') toast('Não deu para partilhar: usa Descarregar'); }
   });
   $('#downloadImg').addEventListener('click', () => {
@@ -685,13 +849,14 @@
 
   // ---------- arranque ----------
   buildDefs(); buildField();
-  try { const s = JSON.parse(lsGet(KEY_CUR)); state = valid(s) ? s : defaultState(); } catch (e) { defaultState(); }
+  let firstRun = false;
+  try { const s = JSON.parse(lsGet(KEY_CUR)); if (valid(s)) state = s; else { newState(); firstRun = true; } } catch (e) { newState(); firstRun = true; }
   render();
+  if (firstRun) setTimeout(() => toast('Arrasta os jogadores. O botão + cria o passo seguinte da jogada.'), 600);
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
 
-  // sem zoom por toque duplo ou pinça (iOS ignora o viewport no Safari)
-  ['gesturestart','gesturechange','dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
-
+  // sem zoom por toque duplo ou pinça
+  ['gesturestart', 'gesturechange', 'dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
   let lastEnd = 0;
   document.addEventListener('touchend', e => {
     const now = Date.now();
@@ -699,7 +864,7 @@
     lastEnd = now;
   }, { passive: false });
 
-  // app instalável: funciona sem internet e pede ao sistema para não apagar os dados
+  // app instalável
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 })();
