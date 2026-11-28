@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Quadro Tático</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16201b">
@@ -16,7 +16,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#0e1411;--panel:#16201b;--btn:#1f2c25;--btnh:#29392f;--line:#2a372f;--text:#e8efe9;--muted:#8fa096;--accent:#c8f169;}
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  html,body{overscroll-behavior:none}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',system-ui,sans-serif}
   body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   header.bar{display:flex;gap:10px;align-items:center;padding:8px 10px;padding-top:max(8px, env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto;flex-shrink:0;scrollbar-width:thin}
@@ -686,6 +687,9 @@
   try { const s = JSON.parse(lsGet(KEY_CUR)); state = valid(s) ? s : defaultState(); } catch (e) { defaultState(); }
   render();
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
+
+  // sem zoom por toque duplo ou pinça (iOS ignora o viewport no Safari)
+  ['gesturestart','gesturechange','dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 
   // app instalável: funciona sem internet e pede ao sistema para não apagar os dados
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
