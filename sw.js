@@ -1,7 +1,7 @@
 // Quadro Tático — funciona sem internet.
-// Ao mudares ficheiros, sobe a versão (qt-v6, qt-v7...) para os telemóveis receberem a atualização.
-const CACHE = 'qt-v5';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+// Ao mudares ficheiros, sobe a versão (qt-v7, qt-v8...) para os telemóveis receberem a atualização.
+const CACHE = 'qt-v6';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './mp4-muxer.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

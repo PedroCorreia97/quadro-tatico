@@ -141,6 +141,15 @@
   .seg button{height:42px;border-radius:9px;border:0;background:transparent;font-size:15px}
   .seg button.on{background:var(--accent);color:var(--ink);font-weight:700}
 
+  .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--btn);text-align:left}
+  .opt:hover{background:var(--btnh)}
+  .opt .oi{width:42px;height:42px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--accent)}
+  .opt b{display:block;font-size:16px}
+  .opt span{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+  .prog{display:flex;flex-direction:column;gap:6px}
+  .bar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+  .modal video{width:100%;border-radius:10px;display:block;background:#000;max-height:60vh}
   .toast{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--accent);color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
 </style>
@@ -163,7 +172,7 @@
   <button class="ib" id="undo" aria-label="Anular" title="Anular (Ctrl+Z)">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
   </button>
-  <button class="ib" id="openImg" aria-label="Partilhar imagem">
+  <button class="ib" id="openShare" aria-label="Partilhar a jogada">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
   </button>
 </header>
@@ -264,7 +273,7 @@
         <button class="btn" id="importPlays">Importar</button>
       </div>
     </div>
-    <div class="ver">Quadro Tático · v5</div>
+    <div class="ver">Quadro Tático · v6</div>
   </div>
 </div>
 
@@ -296,6 +305,47 @@
     <div class="sec">
       <button class="btn ghost" id="reset">Repor posições</button>
       <p class="hint" style="text-align:center">Volta ao sistema escolhido e apaga os passos. Anular desfaz.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Partilhar ===== -->
+<div class="modal-bg sheet-bg" id="mShare">
+  <div class="modal sheet">
+    <div class="handle"></div>
+    <div class="mhead"><h2>Partilhar</h2><button class="btn" data-close>Fechar</button></div>
+    <button class="opt" id="optVideo">
+      <span class="oi"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span>
+      <span><b>Vídeo da jogada</b><span>Para o grupo da equipa. Todos os passos a mexer, em MP4.</span></span>
+    </button>
+    <button class="opt" id="optLink">
+      <span class="oi"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+      <span><b>Link da jogada</b><span>Para outro treinador abrir na app, reproduzir e guardar.</span></span>
+    </button>
+    <button class="opt" id="optImage">
+      <span class="oi"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span>
+      <span><b>Imagem do passo atual</b><span>Uma fotografia do quadro como está agora.</span></span>
+    </button>
+    <div class="prog" id="vidProg" hidden>
+      <span class="hint" id="vidProgTxt">A criar o vídeo…</span>
+      <div class="bar"><i id="vidBar"></i></div>
+    </div>
+    <div class="sec" id="linkBox" hidden>
+      <span class="slbl">Link</span>
+      <div class="row"><input type="text" id="linkOut" readonly><button class="btn" id="copyLink">Copiar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Vídeo ===== -->
+<div class="modal-bg" id="mVid">
+  <div class="modal">
+    <div class="mhead"><h2>Vídeo</h2><button class="btn" data-close>Fechar</button></div>
+    <video id="vidOut" controls playsinline muted loop></video>
+    <p class="hint" id="vidInfo"></p>
+    <div class="row">
+      <button class="btn primary" id="shareVid">Partilhar</button>
+      <button class="btn" id="downloadVid">Descarregar</button>
     </div>
   </div>
 </div>
@@ -808,8 +858,12 @@
   }
 
   // imagem
-  $('#openImg').addEventListener('click', () => {
+  $('#openShare').addEventListener('click', () => {
     if (playing) return;
+    $('#vidProg').hidden = true; $('#linkBox').hidden = true; openM('#mShare');
+  });
+  $('#optImage').addEventListener('click', () => { closeAll(); makeImage(); });
+  function makeImage() {
     const vb = vbFor(), scale = 2;
     const clone = svg.cloneNode(true);
     clone.querySelector('#preview').innerHTML = '';
@@ -828,7 +882,7 @@
     };
     img.onerror = () => toast('Não consegui gerar a imagem');
     img.src = src;
-  });
+  }
   $('#shareImg').addEventListener('click', async () => {
     if (!lastBlob) { toast('A preparar a imagem, tenta outra vez'); return; }
     const file = new File([lastBlob], 'jogada.png', { type: 'image/png' });
@@ -847,12 +901,238 @@
     } catch (e) { toast('Não deu para copiar: guarda a imagem manualmente'); }
   });
 
+  // ---------- vídeo ----------
+  let vidBlob = null, vidExt = 'mp4', making = false;
+  function loadMuxer() {
+    if (window.Mp4Muxer) return Promise.resolve();
+    return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'mp4-muxer.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+  }
+  function loadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  function setProg(f, txt) { $('#vidBar').style.width = Math.round(f * 100) + '%'; if (txt) $('#vidProgTxt').textContent = txt; }
+
+  async function buildRenderer() {
+    ensureSteps(); state.steps[state.cur] = snap();
+    const vb = vbFor(), long = 1280;
+    let w = Math.round(vb[2] * long / Math.max(vb[2], vb[3]) / 2) * 2, h = Math.round(vb[3] * long / Math.max(vb[2], vb[3]) / 2) * 2;
+    const sc = w / vb[2];
+    const clone = svg.cloneNode(true);
+    ['#tokens', '#trails', '#preview'].forEach(q => { clone.querySelector(q).innerHTML = ''; });
+    clone.removeAttribute('data-tool'); clone.removeAttribute('class');
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', w); clone.setAttribute('height', h);
+    const bgImg = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone)));
+    const bg = document.createElement('canvas'); bg.width = w; bg.height = h; bg.getContext('2d').drawImage(bgImg, 0, 0, w, h);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    const S = state.steps.map(x => JSON.parse(JSON.stringify(x))), n = S.length;
+    const players = state.players.filter(p => p.team === 'A' || state.showB);
+    const HOLD0 = 0.8, STEP = 1.1, END = 1.6, total = HOLD0 + (n - 1) * STEP + END;
+    const title = state.name || 'Jogada';
+    function posAt(t) {
+      const u = (t - HOLD0) / STEP;
+      if (u <= 0) return { A: S[0], B: S[0], f: 0, k: 0 };
+      const i = Math.floor(u);
+      if (i >= n - 1) return { A: S[n - 1], B: S[n - 1], f: 0, k: n - 1 };
+      return { A: S[i], B: S[i + 1], f: ease(u - i), k: f2k(u - i, i) };
+    }
+    const f2k = (f, i) => f > 0.5 ? i + 1 : i;
+    function draw(t) {
+      const { A, B, f, k } = posAt(t), r = 21;
+      const at = (a, b) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      ctx.drawImage(bg, 0, 0);
+      ctx.save(); ctx.scale(sc, sc); ctx.translate(-vb[0], -vb[1]);
+      if (portrait) { ctx.translate(0, 1050); ctx.rotate(-Math.PI / 2); }
+      const tokenAt = (x, y, fn) => { ctx.save(); ctx.translate(x, y); if (portrait) ctx.rotate(Math.PI / 2); fn(); ctx.restore(); };
+      for (const p of players) {
+        const a = A.p[p.id], b = B.p[p.id]; if (!a || !b) continue;
+        const [x, y] = at(a, b), col = p.team === 'A' ? state.colorA : state.colorB, gk = p.id === 'A0' || p.id === 'B0';
+        tokenAt(x, y, () => {
+          ctx.beginPath(); ctx.arc(0, 3, r, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fillStyle = col; ctx.fill();
+          ctx.lineWidth = 3.5; ctx.strokeStyle = gk ? '#ffd43b' : '#ffffff'; ctx.stroke();
+          const fs = p.num.length > 2 ? 14 : p.num.length > 1 ? 17 : 20;
+          ctx.fillStyle = txtColor(col); ctx.font = `700 ${fs}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(p.num, 0, 1);
+        });
+      }
+      const [bx, by] = at(A.b, B.b);
+      tokenAt(bx, by, () => {
+        ctx.beginPath(); ctx.arc(0, 2, 11, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#111111'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fillStyle = '#111111'; ctx.fill();
+      });
+      ctx.restore();
+      // legenda
+      const fs = Math.round(Math.min(w, h) * 0.03), label = `${title}  ·  Passo ${k + 1}/${n}`;
+      ctx.font = `600 ${fs}px Barlow, Arial, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(label).width, pad = fs * 0.5;
+      ctx.fillStyle = 'rgba(14,20,17,.78)'; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(10, 8, tw + pad * 2, fs * 1.6, 8); else ctx.rect(10, 8, tw + pad * 2, fs * 1.6);
+      ctx.fill(); ctx.fillStyle = '#e8efe9'; ctx.fillText(label, 10 + pad, 8 + fs * 0.8);
+    }
+    return { cv, w, h, total, draw };
+  }
+
+  async function encodeWebCodecs(R, FPS) {
+    if (!('VideoEncoder' in window) || !('VideoFrame' in window)) return null;
+    let codec = null;
+    for (const c of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.420028']) {
+      try { if ((await VideoEncoder.isConfigSupported({ codec: c, width: R.w, height: R.h, bitrate: 3e6, framerate: FPS })).supported) { codec = c; break; } } catch (e) {}
+    }
+    if (!codec) return null;
+    await loadMuxer();
+    const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: R.w, height: R.h }, fastStart: 'in-memory' });
+    let fail = null;
+    const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { fail = e; } });
+    enc.configure({ codec, width: R.w, height: R.h, bitrate: 3e6, framerate: FPS });
+    const frames = Math.ceil(R.total * FPS);
+    for (let i = 0; i < frames; i++) {
+      if (fail) throw fail;
+      R.draw(i / FPS);
+      const fr = new VideoFrame(R.cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      enc.encode(fr, { keyFrame: i % (FPS * 2) === 0 }); fr.close();
+      while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
+      if (i % 5 === 0) { setProg(i / frames); await tick(); }
+    }
+    await enc.flush(); enc.close(); muxer.finalize();
+    if (fail) throw fail;
+    return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), ext: 'mp4' };
+  }
+
+  async function encodeRecorder(R, FPS) {
+    if (!window.MediaRecorder || !R.cv.captureStream) return null;
+    const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+    if (!mime) return null;
+    const stream = R.cv.captureStream(FPS), rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3e6 }), parts = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    const done = new Promise(r => { rec.onstop = r; });
+    R.draw(0); rec.start(250);
+    const t0 = performance.now();
+    await new Promise(res => {
+      const loop = now => {
+        const t = (now - t0) / 1000;
+        R.draw(Math.min(t, R.total)); setProg(Math.min(t / R.total, 1));
+        if (t >= R.total) res(); else requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+    rec.stop(); await done;
+    const type = mime.split(';')[0];
+    return { blob: new Blob(parts, { type }), ext: type.includes('mp4') ? 'mp4' : 'webm' };
+  }
+
+  $('#optVideo').addEventListener('click', async () => {
+    if (making) return;
+    ensureSteps();
+    if (state.steps.length < 2) { toast('O vídeo precisa de pelo menos 2 passos. Cria-os com o botão +'); return; }
+    making = true; $('#linkBox').hidden = true; $('#vidProg').hidden = false; setProg(0, 'A criar o vídeo…');
+    try {
+      const FPS = 30, R = await buildRenderer();
+      let out = null;
+      try { out = await encodeWebCodecs(R, FPS); } catch (e) { out = null; }
+      if (!out) { setProg(0, 'A gravar o vídeo em tempo real…'); out = await encodeRecorder(R, FPS); }
+      if (!out || !out.blob.size) { toast('Este aparelho não consegue criar vídeo. Usa o link.'); return; }
+      vidBlob = out.blob; vidExt = out.ext; setProg(1, 'Pronto');
+      const v = $('#vidOut'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(vidBlob);
+      $('#vidInfo').textContent = `${Math.round(R.total)} s · ${(vidBlob.size / 1024 / 1024).toFixed(1)} MB · ${vidExt.toUpperCase()}` + (vidExt === 'webm' ? ' (alguns iPhones podem não abrir este formato)' : '');
+      closeAll(); openM('#mVid'); v.play().catch(() => {});
+    } catch (e) {
+      toast('Não consegui criar o vídeo');
+    } finally { making = false; $('#vidProg').hidden = true; }
+  });
+  const fileName = ext => (state.name || 'jogada').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() + '.' + ext;
+  $('#shareVid').addEventListener('click', async () => {
+    if (!vidBlob) return;
+    const file = new File([vidBlob], fileName(vidExt), { type: vidBlob.type });
+    if (!navigator.canShare || !navigator.canShare({ files: [file] })) { toast('Partilha não suportada aqui: usa Descarregar'); return; }
+    try { await navigator.share({ files: [file], title: state.name || 'Jogada' }); }
+    catch (e) { if (e.name !== 'AbortError') toast('Não deu para partilhar: usa Descarregar'); }
+  });
+  $('#downloadVid').addEventListener('click', () => {
+    if (!vidBlob) return;
+    const url = URL.createObjectURL(vidBlob);
+    try { downloadUrl(url, fileName(vidExt)); } catch (e) { toast('Não deu para descarregar'); }
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
+  $('#mVid').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === $('#mVid')) $('#vidOut').pause(); });
+
+  // ---------- link ----------
+  const DT = { pass: 'p', run: 'r', line: 'l', zone: 'z' }, TD = { p: 'pass', r: 'run', l: 'line', z: 'zone' };
+  const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+  async function pipe(bytes, Stream, kind) {
+    const out = new Response(new Blob([bytes]).stream().pipeThrough(new Stream(kind)));
+    return new Uint8Array(await out.arrayBuffer());
+  }
+  async function encodePlay() {
+    ensureSteps(); state.steps[state.cur] = snap();
+    const ids = state.players.map(p => p.id);
+    const o = {
+      v: 1, n: state.name || '', w: state.view, fa: state.formA, fb: state.formB, sb: state.showB ? 1 : 0, ca: state.colorA, cb: state.colorB,
+      pl: state.players.map(p => [p.id, p.num]),
+      st: state.steps.map(st => ids.map(id => (st.p[id] || [0, 0]).map(Math.round)).concat([st.b.map(Math.round)])),
+      d: state.drawings.map(d => [DT[d.type], Math.round(d.x1), Math.round(d.y1), Math.round(d.x2), Math.round(d.y2), COLORS.indexOf(d.color)])
+    };
+    const raw = new TextEncoder().encode(JSON.stringify(o));
+    if (window.CompressionStream) { try { return 'z' + b64u(await pipe(raw, CompressionStream, 'deflate-raw')); } catch (e) {} }
+    return 'p' + b64u(raw);
+  }
+  async function decodePlay(code) {
+    let raw = unb64u(code.slice(1));
+    if (code[0] === 'z') raw = await pipe(raw, DecompressionStream, 'deflate-raw');
+    const o = JSON.parse(new TextDecoder().decode(raw));
+    if (!o || o.v !== 1 || !FORMS[o.fa] || !FORMS[o.fb] || !VB[o.w] || !Array.isArray(o.pl) || !Array.isArray(o.st) || !o.st.length) return null;
+    const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#e03a3a';
+    const ids = o.pl.map(x => String(x[0]));
+    const steps = o.st.map(row => {
+      const p = {}; ids.forEach((id, i) => { const v = row[i]; p[id] = [+v[0] || 0, +v[1] || 0]; });
+      const b = row[ids.length] || [525, 340]; return { p, b: [+b[0] || 0, +b[1] || 0] };
+    });
+    const s = {
+      name: String(o.n || '').slice(0, 60), view: o.w, formA: o.fa, formB: o.fb, showB: !!o.sb, colorA: hex(o.ca), colorB: hex(o.cb),
+      players: o.pl.map(([id, num]) => ({ id: String(id), team: String(id)[0] === 'B' ? 'B' : 'A', x: 0, y: 0, num: String(num).slice(0, 3) })),
+      ball: { x: 0, y: 0 },
+      drawings: (o.d || []).filter(d => TD[d[0]]).map(d => ({ type: TD[d[0]], x1: +d[1], y1: +d[2], x2: +d[3], y2: +d[4], color: COLORS[d[5]] || '#ffffff' })),
+      steps, cur: 0
+    };
+    state = s; applySnap(steps[0]);
+    return valid(s) ? s : null;
+  }
+  $('#optLink').addEventListener('click', async () => {
+    let url;
+    try { url = location.href.split('#')[0] + '#j=' + await encodePlay(); } catch (e) { toast('Não consegui criar o link'); return; }
+    $('#linkOut').value = url; $('#linkBox').hidden = false; $('#vidProg').hidden = true;
+    const text = `Jogada: ${state.name || 'sem nome'} (abre no Quadro Tático)`;
+    if (navigator.share) {
+      try { await navigator.share({ title: state.name || 'Jogada', text, url }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); toast('Link copiado'); } catch (e) { $('#linkOut').select(); toast('Copia o link da caixa'); }
+  });
+  $('#copyLink').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#linkOut').value); toast('Link copiado'); } catch (e) { $('#linkOut').select(); toast('Link selecionado: copia manualmente'); }
+  });
+  async function openFromHash() {
+    const m = location.hash.match(/^#j=([zp][A-Za-z0-9_-]+)$/);
+    if (!m) return;
+    const before = JSON.stringify(state);
+    try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+    try {
+      const s = await decodePlay(m[1]);
+      if (!s) throw new Error('inválido');
+      undoStack.push(before); commit();
+      setTimeout(() => toast(`Jogada recebida${s.name ? ': ' + s.name : ''}. Guarda-a no menu ☰ para a manteres.`), 300);
+    } catch (e) { state = JSON.parse(before); render(); toast('O link da jogada está incompleto ou danificado'); }
+  }
+
   // ---------- arranque ----------
   buildDefs(); buildField();
   let firstRun = false;
   try { const s = JSON.parse(lsGet(KEY_CUR)); if (valid(s)) state = s; else { newState(); firstRun = true; } } catch (e) { newState(); firstRun = true; }
   render();
-  if (firstRun) setTimeout(() => toast('Arrasta os jogadores. O botão + cria o passo seguinte da jogada.'), 600);
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+  if (firstRun && !/^#j=/.test(location.hash)) setTimeout(() => toast('Arrasta os jogadores. O botão + cria o passo seguinte da jogada.'), 600);
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
 
   // sem zoom por toque duplo ou pinça
