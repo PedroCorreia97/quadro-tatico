@@ -48,6 +48,7 @@
   #play{min-width:118px}
   .foot{font-size:12px;color:var(--muted);text-align:center;padding:0 8px max(8px, env(safe-area-inset-bottom));flex-shrink:0}
   @media (max-width:600px){.foot{font-size:11px}}
+  @media (pointer:coarse){select,input[type=text],textarea{font-size:16px}}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
   .modal-bg.show{display:flex}
   .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(540px,100%);max-height:90vh;max-height:90dvh;overflow:auto}
@@ -142,7 +143,7 @@
   <button id="stepDel">Apagar passo</button>
   <button class="primary" id="play">▶ Reproduzir</button>
 </div>
-<div class="foot">Passo 1: posição inicial · "+ Passo" e arrasta os jogadores e a bola para onde vão · Reproduzir anima a jogada · Toque duplo num jogador muda o número</div>
+<div class="foot">Passo 1: posição inicial · "+ Passo" e arrasta os jogadores e a bola para onde vão · Reproduzir anima a jogada · Toque duplo num jogador muda o número · v4</div>
 
 <!-- Jogadas -->
 <div class="modal-bg" id="mPlays">
@@ -690,6 +691,13 @@
 
   // sem zoom por toque duplo ou pinça (iOS ignora o viewport no Safari)
   ['gesturestart','gesturechange','dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+
+  let lastEnd = 0;
+  document.addEventListener('touchend', e => {
+    const now = Date.now();
+    if (now - lastEnd < 350 && !e.target.closest('button,input,select,textarea,label,a')) e.preventDefault();
+    lastEnd = now;
+  }, { passive: false });
 
   // app instalável: funciona sem internet e pede ao sistema para não apagar os dados
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
