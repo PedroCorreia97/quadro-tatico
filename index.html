@@ -173,6 +173,9 @@
 
 <!-- ===== Topo ===== -->
 <header class="top">
+  <button class="ib" id="openSub" aria-label="Substituição" title="Substituição">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13M3 13l4 4 4-4" stroke="#7ee081"/><path d="M17 20V7M13 11l4-4 4 4" stroke="#ff6b6b"/></svg>
+  </button>
   <button class="ib" id="openMenu" aria-label="Menu: guardar, jogadas, cópia de segurança">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
@@ -407,7 +410,7 @@
     <div class="sec">
       <span class="slbl">Onze em campo</span>
       <p class="hint">As bolas paradas guardam lugares, não nomes. Muda um nome no onze (substituição) e muda em todas.</p>
-      <div class="row"><button class="btn primary" id="openOnze">Onze e substituições</button></div>
+      <div class="row"><button class="btn primary" id="openOnze">Substituições e onze</button></div>
     </div>
     <div class="sec" id="bpCurSec">
       <span class="slbl">Bola parada aberta</span>
@@ -431,9 +434,21 @@
 <div class="modal-bg sheet-bg" id="mOnze">
   <div class="modal sheet">
     <div class="handle"></div>
-    <div class="mhead"><h2>Onze</h2><button class="btn" data-close>Fechar</button></div>
-    <p class="hint">Substituição: escreve o nome de quem entra por cima de quem sai. Todas as bolas paradas passam a mostrar o novo nome nesse lugar. Número é opcional (aparece dentro da bola).</p>
-    <div class="onze" id="onzeRows"></div>
+    <div class="mhead"><h2>Substituição</h2><button class="btn" data-close>Fechar</button></div>
+    <div class="sec">
+      <span class="slbl">1. Quem sai?</span>
+      <div class="pick" id="subOut"></div>
+    </div>
+    <div class="sec">
+      <span class="slbl">2. Quem entra?</span>
+      <div class="row"><input type="text" id="subNum" maxlength="3" placeholder="N.º" style="flex:0 0 64px"><input type="text" id="subIn" maxlength="18" placeholder="Nome"></div>
+      <button class="btn primary" id="subGo">Fazer substituição</button>
+      <p class="hint">Fica no lugar de quem sai em todas as bolas paradas. Trocas pontuais fazes tocando duas vezes no jogador.</p>
+    </div>
+    <div class="sec">
+      <span class="slbl">Onze em campo (editar nomes e números)</span>
+      <div class="onze" id="onzeRows"></div>
+    </div>
     <div class="sec">
       <span class="slbl">Onze titular</span>
       <p class="hint">Guarda o onze inicial antes do jogo. No fim, repõe-no: volta aos nomes titulares e apaga as trocas pontuais.</p>
@@ -1372,13 +1387,30 @@
       return `<input type="text" data-onum="${i}" maxlength="3" placeholder="${i ? 'N.º' : 'GR'}" value="${esc(L.num)}"><input type="text" data-oname="${i}" maxlength="18" value="${esc(L.name)}">${was ? '<span></span>' + was : ''}`;
     }).join('');
   }
-  $('#openOnze').addEventListener('click', () => { closeAll(); renderOnze(); openM('#mOnze'); });
+  let subSel = null;
+  function renderSub() {
+    $('#subOut').innerHTML = sp.lineup.map((q, i) => `<button data-so="${i}" class="${i === subSel ? 'on' : ''}">${esc(q.num ? q.num + ' ' : '')}${esc(q.name)}</button>`).join('');
+  }
+  function openOnze() { if (playing) return; closeAll(); subSel = null; $('#subIn').value = ''; $('#subNum').value = ''; renderSub(); renderOnze(); openM('#mOnze'); }
+  $('#openOnze').addEventListener('click', openOnze);
+  $('#openSub').addEventListener('click', openOnze);
+  $('#subOut').addEventListener('click', e => { const b = e.target.closest('[data-so]'); if (!b) return; subSel = +b.dataset.so; renderSub(); $('#subIn').focus(); });
+  $('#subGo').addEventListener('click', () => {
+    const nm = $('#subIn').value.trim();
+    if (subSel == null) { toast('Escolhe quem sai'); return; }
+    if (!nm) { toast('Escreve o nome de quem entra'); $('#subIn').focus(); return; }
+    const out = sp.lineup[subSel].name;
+    sp.lineup[subSel] = { name: nm, num: $('#subNum').value.trim() };
+    spSave(); render(); $('#mOnze').classList.remove('show');
+    toast(`Sai ${out}, entra ${nm}: atualizado em todas as bolas paradas`);
+  });
+  $('#subIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#subGo').click(); });
   $('#onzeRows').addEventListener('change', e => {
     const t = e.target, i = +(t.dataset.oname ?? t.dataset.onum); if (isNaN(i)) return;
     const v = t.value.trim();
     if (t.dataset.oname != null) { if (!v) { t.value = sp.lineup[i].name; return; } sp.lineup[i].name = v; }
     else sp.lineup[i].num = v;
-    spSave(); render(); renderOnze();
+    spSave(); render(); renderOnze(); renderSub();
     if (t.dataset.oname != null) toast(`${v} atualizado em todas as bolas paradas`);
   });
   $('#onzeSaveBase').addEventListener('click', () => { sp.base = clone(sp.lineup); spSave(); renderOnze(); toast('Onze titular guardado'); });
@@ -1388,7 +1420,7 @@
     delete b.dataset.confirm; b.textContent = 'Repor titular';
     sp.lineup = clone(sp.base || sp.lineup); sp.pieces.forEach(p => { p.state.swap = {}; });
     if (state.sp) state.swap = {};
-    spSave(); commit(); renderOnze(); toast('Onze titular reposto e trocas apagadas');
+    spSave(); commit(); renderOnze(); renderSub(); toast('Onze titular reposto e trocas apagadas');
   });
 
   // jogador numa bola parada: troca pontual ou substituição
