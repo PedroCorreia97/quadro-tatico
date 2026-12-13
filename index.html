@@ -26,7 +26,22 @@
   body{display:grid;height:100vh;height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
     grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "main" "time" "tools"}
   .top{grid-area:top;display:flex;align-items:center;gap:6px;padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top));min-height:56px;background:var(--panel);border-bottom:1px solid var(--line)}
-  main{grid-area:main;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:var(--grass)}
+  main{grid-area:main;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;background:var(--grass);position:relative}
+  #note{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;pointer-events:none;display:none;justify-content:center}
+  #note span{background:rgba(14,20,17,.85);color:#ffd43b;font-weight:600;font-size:14px;padding:6px 10px;border-radius:8px;max-width:100%}
+  body.sp .nosp{display:none!important}
+  [hidden]{display:none!important}
+  .bpnav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:64px;border:0;border-radius:12px;background:rgba(14,20,17,.6);color:#fff;font-size:34px;line-height:1;display:none;align-items:center;justify-content:center}
+  .bpnav.l{left:6px} .bpnav.r{right:6px}
+  #bpCount{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;display:none;background:rgba(14,20,17,.85);color:#fff;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis}
+  body.sp .bpnav{display:flex} body.sp #bpCount{display:block}
+  .badge{display:inline-block;font-size:11px;font-weight:700;background:#ffd43b;color:#111;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+  .onze{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px 8px;align-items:center}
+  .onze input{padding:8px 10px}
+  .onze .was{grid-column:2;font-size:12px;color:#ffd43b;margin-top:-4px}
+  .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pick button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--btn);font-size:14px;font-weight:600;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
   .time{grid-area:time;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
   .tools{grid-area:tools;display:flex;justify-content:space-between;align-items:center;gap:2px;padding:6px 6px max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
 
@@ -39,7 +54,7 @@
   .pill{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--btn);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:14px;font-weight:600;flex-shrink:0}
   .pill:hover{background:var(--btnh)}
   .pill.primary{background:var(--accent);color:var(--ink);border-color:var(--accent)}
-  .wide{display:none}
+  .wide{display:none} @media (min-width:760px){.nar{display:none}}
 
   /* campo */
   svg#pitch{width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
@@ -166,6 +181,9 @@
     <span id="playSub">4-3-3 vs 4-4-2</span>
   </button>
   <div class="spacer"></div>
+  <button class="pill" id="openBP" aria-label="Bolas paradas">
+    <svg class="i" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span class="wide">Bolas paradas</span><span class="nar">BP</span>
+  </button>
   <button class="pill" id="openTeams">
     <svg class="i" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3Z"/></svg>Equipas
   </button>
@@ -179,6 +197,10 @@
 
 <!-- ===== Campo ===== -->
 <main>
+  <div id="note"><span id="noteTxt"></span></div>
+  <button class="bpnav l" id="bpPrev" aria-label="Bola parada anterior">‹</button>
+  <button class="bpnav r" id="bpNext" aria-label="Bola parada seguinte">›</button>
+  <div id="bpCount"></div>
   <svg id="pitch" xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 1110 740" preserveAspectRatio="xMidYMid meet" data-tool="move">
     <defs id="defs"></defs>
     <g id="world">
@@ -273,7 +295,7 @@
         <button class="btn" id="importPlays">Importar</button>
       </div>
     </div>
-    <div class="ver">Quadro Tático · v6</div>
+    <div class="ver">Quadro Tático · v7</div>
   </div>
 </div>
 
@@ -285,7 +307,7 @@
     <div class="sec">
       <span class="slbl">A tua equipa</span>
       <div class="tsw" data-team="A"></div>
-      <div class="forms" data-team="A"></div>
+      <div class="forms nosp" data-team="A"></div>
     </div>
     <div class="sec">
       <div class="row" style="justify-content:space-between">
@@ -293,16 +315,16 @@
         <button class="switch" id="toggleB" role="switch" aria-checked="true">Mostrar <span class="tr"></span></button>
       </div>
       <div class="tsw" data-team="B"></div>
-      <div class="forms" data-team="B"></div>
+      <div class="forms nosp" data-team="B"></div>
     </div>
-    <div class="sec">
+    <div class="sec nosp">
       <span class="slbl">Vista</span>
       <div class="seg">
         <button data-view="full">Campo inteiro</button>
         <button data-view="half">Meio-campo</button>
       </div>
     </div>
-    <div class="sec">
+    <div class="sec nosp">
       <button class="btn ghost" id="reset">Repor posições</button>
       <p class="hint" style="text-align:center">Volta ao sistema escolhido e apaga os passos. Anular desfaz.</p>
     </div>
@@ -376,6 +398,69 @@
   </div>
 </div>
 
+
+<!-- ===== Bolas paradas ===== -->
+<div class="modal-bg sheet-bg" id="mBP">
+  <div class="modal sheet">
+    <div class="handle"></div>
+    <div class="mhead"><h2>Bolas paradas</h2><button class="btn" data-close>Fechar</button></div>
+    <div class="sec">
+      <span class="slbl">Onze em campo</span>
+      <p class="hint">As bolas paradas guardam lugares, não nomes. Muda um nome no onze (substituição) e muda em todas.</p>
+      <div class="row"><button class="btn primary" id="openOnze">Onze e substituições</button></div>
+    </div>
+    <div class="sec" id="bpCurSec">
+      <span class="slbl">Bola parada aberta</span>
+      <div class="row"><input type="text" id="bpName" maxlength="60" placeholder="Nome"><button class="btn" id="bpRename">Renomear</button></div>
+      <input type="text" id="bpNote" maxlength="140" placeholder="Nota no campo (ex.: atenção à bola por baixo da barreira)">
+      <div class="row">
+        <button class="btn" id="bpClearSwaps">Limpar trocas desta</button>
+        <button class="btn" id="bpDup">Duplicar</button>
+        <button class="btn" id="bpExit">Sair para o quadro livre</button>
+      </div>
+    </div>
+    <div class="sec">
+      <span class="slbl">Esquemas</span>
+      <div class="list" id="bpList"></div>
+      <div class="row"><button class="btn" id="bpNew">Nova bola parada</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Onze ===== -->
+<div class="modal-bg sheet-bg" id="mOnze">
+  <div class="modal sheet">
+    <div class="handle"></div>
+    <div class="mhead"><h2>Onze</h2><button class="btn" data-close>Fechar</button></div>
+    <p class="hint">Substituição: escreve o nome de quem entra por cima de quem sai. Todas as bolas paradas passam a mostrar o novo nome nesse lugar. Número é opcional (aparece dentro da bola).</p>
+    <div class="onze" id="onzeRows"></div>
+    <div class="sec">
+      <span class="slbl">Onze titular</span>
+      <p class="hint">Guarda o onze inicial antes do jogo. No fim, repõe-no: volta aos nomes titulares e apaga as trocas pontuais.</p>
+      <div class="row">
+        <button class="btn" id="onzeSaveBase">Guardar como titular</button>
+        <button class="btn ghost" id="onzeReset">Repor titular</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Jogador na bola parada ===== -->
+<div class="modal-bg" id="mSlot">
+  <div class="modal" style="width:min(420px,100%)">
+    <div class="mhead"><h2 id="slotTitle">Jogador</h2><button class="btn" data-close>Fechar</button></div>
+    <div class="sec">
+      <span class="slbl">Só nesta bola parada: quem fica neste lugar?</span>
+      <div class="pick" id="slotPick"></div>
+      <p class="hint" id="slotHint"></p>
+    </div>
+    <div class="sec">
+      <span class="slbl">Substituição (todas as bolas paradas)</span>
+      <div class="row"><input type="text" id="slotNum" maxlength="3" placeholder="N.º" style="flex:0 0 64px"><input type="text" id="slotName" maxlength="18" placeholder="Nome de quem entra"><button class="btn primary" id="slotSave">Guardar</button></div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -385,7 +470,10 @@
   const VBP = { full: [-30, -30, 740, 1110], half: [-30, -30, 740, 585] };
   const COLORS = ['#ffffff', '#ffd43b', '#ff5a5a', '#111111'];
   const TEAM_COLORS = ['#e03a3a', '#2f6fe0', '#f2f2f2', '#f5c518', '#1f9d55', '#1a1a1a'];
-  const KEY_CUR = 'quadroTatico.atual', KEY_PLAYS = 'quadroTatico.jogadas';
+  const KEY_CUR = 'quadroTatico.atual', KEY_PLAYS = 'quadroTatico.jogadas', KEY_SP = 'quadroTatico.bolasParadas';
+  // Esquemas iniciais (do PDF Bolas paradas): [nome, x, y] já em coordenadas do campo
+  const SP_SEED = [{"name":"Livre lateral contra 1","note":"","our":[["França",804.6,189.2],["Afonso",816.1,311.3],["Cristiano",818.0,335.1],["Andre",823.7,392.5],["Dauda",825.6,418.8],["Antonio",819.9,352.2],["Tiago",825.6,145.7],["Macieira",823.7,369.9],["Lino",716.5,383.0],["Barbosa",712.7,343.7],["Ica",1042.4,340.0]],"opp":[["",649.5,72.5],["?",626.5,122.0]],"ball":[682.7,91.2],"draw":[["run",840.8,329.8,880.9,317.0],["run",844.3,349.3,884.5,336.6],["run",849.1,367.9,888.0,355.1],["run",849.3,391.5,888.2,375.2],["run",849.1,416.5,888.0,399.8],["run",838.8,308.8,879.2,293.7],["run",722.0,378.3,753.6,360.5],["run",722.0,340.7,753.6,323.3]]},{"name":"Livre lateral contra 2","note":"","our":[["Ica",1039.8,340.0],["França",941.6,189.2],["Afonso",946.4,307.7],["Cristiano",948.0,332.1],["Andre",949.6,392.5],["Dauda",950.4,418.8],["Antonio",948.0,352.2],["Tiago",950.4,145.7],["Macieira",949.6,369.9],["Lino",877.3,383.0],["Barbosa",873.5,343.7]],"opp":[["",846.7,42.9],["?",823.7,92.3]],"ball":[881.2,61.7],"draw":[["run",956.5,329.8,973.3,317.0],["run",958.0,349.3,974.7,336.6],["run",960.0,367.9,976.7,355.1],["run",960.1,391.5,976.8,375.2],["run",960.0,416.5,976.7,399.8],["run",962.2,305.2,979.0,288.9],["run",882.6,378.3,905.9,360.5],["run",882.6,340.7,905.9,323.3]]},{"name":"Livre frontal contra (barreira)","note":"Atenção: bola por debaixo da barreira.","our":[["Macieira",893.2,357.1],["Antonio",953.6,422.7],["Barbosa",953.6,475.5],["Cristiano",952.8,305.8],["Andre",953.6,392.5],["França",982.2,312.5],["Lino",952.8,332.7],["Tiago",919.4,234.0],["Afonso",952.8,288.3],["Dauda",951.2,319.3],["Ica",1040.8,340.0]],"opp":[["",779.7,290.7],["",929.0,392.5],["",929.0,420.4],["",927.6,469.6],["?",894.6,168.9],["",754.8,312.5]],"ball":[809.7,296.4],"draw":[["run",884.1,345.5,788.4,321.5],["line",962.7,290.9,962.7,330.9]]},{"name":"Canto contra","note":"","our":[["Dauda",1040.3,302.6],["Macieira",960.7,371.1],["Tiago",961.5,320.5],["Cristiano",1026.1,376.0],["Antonio",1006.2,345.5],["Lino",1007.2,312.5],["França",1031.2,410.0],["Andre",1007.2,376.0],["Afonso",1006.2,274.8],["Barbosa",1044.9,374.8],["Ica",1044.9,340.0]],"opp":[["",1050.5,686.5],["",703.1,621.3]],"ball":[1043.3,677.0],"draw":[["run",896.4,416.1,746.6,567.2]]},{"name":"Canto ofensivo (direita)","note":"","our":[["Lino",609.3,410.8],["Tiago",814.1,373.6],["Barbosa",1049.0,678.4],["Dauda",578.6,351.6],["França",819.9,286.7],["Macieira",969.5,257.3],["Andre",959.1,315.6],["Afonso",950.4,289.1],["Cristiano",967.9,335.1],["Antonio",976.7,355.9]],"opp":[["GR",1051.0,338.8],["",1030.1,300.2],["",647.6,409.2],["",1014.4,311.9],["",1011.8,338.8],["",1030.1,516.6],["",987.0,516.6],["",1043.9,377.4],["",1014.4,360.1],["",1023.0,377.4]],"ball":[1042.1,677.9],"draw":[["pass",1040.6,667.3,1017.6,437.7],["run",984.2,360.3,1030.6,398.8],["run",976.3,336.6,1033.9,361.3],["run",967.4,314.8,1028.3,339.5],["run",962.5,295.7,1028.2,312.1],["run",977.2,254.0,1044.4,298.5],["zone",1046.2,271.5,997.9,327.7]]},{"name":"Canto ofensivo (esquerda)","note":"","our":[["Barbosa",588.2,335.7],["França",1048.0,-3.3],["Tiago",823.7,376.6],["Afonso",940.0,385.4],["Lino",622.7,274.8],["Antonio",963.1,318.6],["Andre",944.0,361.4],["Macieira",963.1,417.2],["Cristiano",954.3,340.0],["Dauda",823.7,304.0]],"opp":[["GR",1051.0,338.8],["",1043.9,299.4],["",1016.9,336.9],["",1013.3,361.4],["",995.5,319.3],["",989.4,355.9],["",666.7,279.5],["",1016.9,314.4],["",1022.5,384.6],["",1027.6,287.5]],"ball":[1043.3,11.6],"draw":[["run",968.3,311.0,1031.9,271.7],["run",951.5,360.7,1029.5,345.3],["run",967.6,339.1,1031.8,317.1],["run",946.2,388.0,1029.4,368.8],["run",970.2,423.1,1040.1,387.6],["zone",1046.8,360.4,998.4,419.1]]},{"name":"Livre lateral ofensivo","note":"","our":[["Barbosa",588.2,335.7],["França",781.6,51.1],["Macieira",922.1,431.5],["Andre",908.4,356.5],["Lino",622.7,274.8],["Antonio",877.3,299.4],["Cristiano",887.8,325.4],["Afonso",908.4,390.1],["Tiago",814.1,398.1],["Dauda",819.9,314.4]],"opp":[["GR",1051.0,338.8],["",955.1,402.9],["",952.8,327.8],["",952.8,352.8],["",837.1,176.1],["",869.7,153.0],["",666.7,279.5],["",952.8,307.1],["",952.8,375.4],["",954.3,281.1]],"ball":[768.9,97.0],"draw":[["pass",780.1,95.2,995.2,312.8],["run",900.4,298.2,1007.8,291.5],["run",913.8,354.1,1012.4,338.8],["run",896.6,323.7,1009.2,314.3],["run",925.3,389.6,1019.9,370.0],["run",940.2,433.9,1020.9,397.3],["zone",1046.8,360.4,998.4,419.1]]},{"name":"Penálti a favor","note":"Marcadores: 1.º Tiago, 2.º Cristiano","our":[["Cristiano",838.1,338.8],["Tiago",900.1,338.8]],"opp":[["GR",1046.9,338.8]],"ball":[940,340],"draw":[]}];
+  const SP_NAMES = ['Ica','Tiago','França','Afonso','Cristiano','Antonio','Andre','Dauda','Barbosa','Lino','Macieira'];
 
   // Posições para a equipa que ataca da esquerda para a direita: [x, y, número]
   const FORMS = {
@@ -410,6 +498,13 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const r1 = v => Math.round(v * 10) / 10;
+  const isGK = p => p.gk != null ? !!p.gk : (p.id === 'A0' || p.id === 'B0');
+  // lugar -> jogador do onze (com troca pontual desta bola parada)
+  const slotOf = s => { const v = state.swap && state.swap[s]; return v != null ? v : s; };
+  function lbl(p) {
+    if (state.sp && p.slot != null) { const L = (sp.lineup[slotOf(p.slot)] || {}); return { num: L.num || '', name: L.name || '' }; }
+    return { num: p.num || '', name: p.label || '' };
+  }
   function txtColor(hex) {
     const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
     return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#111111' : '#ffffff';
@@ -428,14 +523,14 @@
   // ---------- orientação ----------
   function applyOrientation() {
     const m = $('main');
-    portrait = m.clientHeight > m.clientWidth * 1.05;
+    portrait = !!state.sp || m.clientHeight > m.clientWidth * 1.05;
     bigTok = Math.min(window.innerWidth, window.innerHeight) < 600;
     if (portrait) world.setAttribute('transform', 'translate(0 1050) rotate(-90)');
     else world.removeAttribute('transform');
   }
   const vbFor = () => (portrait ? VBP : VB)[state.view];
   const tokTf = (x, y) => `translate(${r1(x)} ${r1(y)})${portrait ? ' rotate(90)' : ''}`;
-  const R = () => bigTok ? 25 : 19;
+  const R = () => state.sp ? (bigTok ? 12.75 : 10.2) : (bigTok ? 25 : 19);
 
   // ---------- estado ----------
   function teamPositions(team, form, view) {
@@ -482,7 +577,9 @@
   }
   function commit() {
     ensureSteps(); state.steps[state.cur] = snap();
-    lsSet(KEY_CUR, JSON.stringify(state)); render();
+    lsSet(KEY_CUR, JSON.stringify(state));
+    if (state.sp) spStoreCurrent();
+    render();
   }
 
   // ---------- desenho ----------
@@ -521,24 +618,57 @@
   const renderPreview = () => { gPrev.innerHTML = cur ? shapeSVG(cur, null) : ''; };
 
   function renderTokens() {
-    const r = R(); let h = '';
+    const r = R(); let h = '', pills = ''; const labs = [];
     for (const p of state.players) {
       if (p.team === 'B' && !state.showB) continue;
       const col = p.team === 'A' ? state.colorA : state.colorB;
-      const gk = p.id === 'A0' || p.id === 'B0';
-      const fs = Math.round((p.num.length > 2 ? 13 : p.num.length > 1 ? 16 : 18) * r / 19);
+      const gk = isGK(p), L = lbl(p);
+      const fs = Math.round((L.num.length > 2 ? 13 : L.num.length > 1 ? 16 : 18) * r / 19);
+      const nfs = state.sp ? (bigTok ? 12 : 10) : (bigTok ? 17 : 14), nw = L.name.length * nfs * 0.56 + (state.sp ? 8 : 12);
+      if (L.name) labs.push({ id: p.id, name: L.name, nfs, nw, hh: nfs + 6, x: p.x, y: p.y });
       h += `<g class="tok" data-id="${p.id}" transform="${tokTf(p.x, p.y)}">
         <circle r="${r + 12}" fill="transparent"/>
         <circle cy="3" r="${r}" fill="#000000" fill-opacity="0.25"/>
         <circle r="${r}" fill="${col}" stroke="${gk ? '#ffd43b' : '#ffffff'}" stroke-width="${bigTok ? 3.5 : 3}"/>
-        <text y="${r1(fs / 3 + 0.5)}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${fs}" font-weight="700" fill="${txtColor(col)}">${esc(p.num)}</text></g>`;
+        <text y="${r1(fs / 3 + 0.5)}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${fs}" font-weight="700" fill="${txtColor(col)}">${esc(L.num)}</text></g>`;
     }
+    pills = placeLabels(labs, r);
     const b = state.ball, br = bigTok ? 13 : 10;
     h += `<g class="tok" data-id="ball" transform="${tokTf(b.x, b.y)}">
       <circle r="${br + 14}" fill="transparent"/>
       <circle cy="2" r="${br}" fill="#000000" fill-opacity="0.25"/>
       <circle r="${br}" fill="#ffffff" stroke="#111111" stroke-width="2"/><circle r="${r1(br * 0.35)}" fill="#111111"/></g>`;
-    gTok.innerHTML = h;
+    gTok.innerHTML = h + pills;
+  }
+
+  // Escolhe para cada nome a posição (baixo, cima, lados, diagonais) que menos tapa outros nomes e jogadores
+  function placeLabels(labs, r) {
+    const S = (x, y) => portrait ? [y, 1050 - x] : [x, y];
+    const obst = [];
+    state.players.forEach(p => { if (p.team === 'B' && !state.showB) return; const [sx, sy] = S(p.x, p.y); obst.push([sx - r, sy - r, sx + r, sy + r]); });
+    { const [sx, sy] = S(state.ball.x, state.ball.y); obst.push([sx - 10, sy - 10, sx + 10, sy + 10]); }
+    const ov = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    const placed = []; let out = '';
+    // primeiro os mais apertados (mais vizinhos perto)
+    labs.forEach(l => { const [sx, sy] = S(l.x, l.y); l.sx = sx; l.sy = sy; });
+    labs.forEach(l => { l.crowd = labs.filter(m => Math.hypot(m.sx - l.sx, m.sy - l.sy) < 70).length; });
+    labs.sort((a, b) => b.crowd - a.crowd);
+    for (const l of labs) {
+      const w = l.nw, h = l.hh, g = 2, dv = r + g + h / 2, dh = r + g + w / 2;
+      const cand = [[0, dv], [0, -dv], [dh, 0], [-dh, 0], [dh * 0.8, dv], [-dh * 0.8, dv], [dh * 0.8, -dv], [-dh * 0.8, -dv], [0, dv + h + 1], [0, -dv - h - 1]];
+      let best = null, bs = Infinity;
+      cand.forEach(([ox, oy], k) => {
+        const bx = [l.sx + ox - w / 2, l.sy + oy - h / 2, l.sx + ox + w / 2, l.sy + oy + h / 2];
+        let s = k * 0.5;
+        for (const o of placed) s += ov(bx, o) * 3;
+        for (const o of obst) s += ov(bx, o);
+        if (s < bs) { bs = s; best = [ox, oy, bx]; }
+      });
+      placed.push(best[2]);
+      const [ox, oy] = best;
+      out += `<g class="pil" data-id="${l.id}" transform="${tokTf(l.x, l.y)}" pointer-events="none"><rect x="${r1(ox - w / 2)}" y="${r1(oy - h / 2)}" width="${r1(w)}" height="${h}" rx="${h / 2}" fill="#0e1411" fill-opacity="0.8"/><text x="${r1(ox)}" y="${r1(oy + l.nfs * 0.36)}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${l.nfs}" font-weight="700" fill="#ffffff">${esc(l.name)}</text></g>`;
+    }
+    return out;
   }
 
   function renderTrails() {
@@ -594,7 +724,10 @@
     $$('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === strokeColor));
     $('#colorDot').style.background = strokeColor;
     $('#playTitle').textContent = state.name || 'Jogada sem nome';
-    $('#playSub').textContent = `${state.formA} vs ${state.showB ? state.formB : 'sem adversário'}`;
+    $('#playSub').textContent = state.sp ? 'Bola parada' + (Object.keys(state.swap || {}).length ? ' · com troca pontual' : '') : `${state.formA} vs ${state.showB ? state.formB : 'sem adversário'}`;
+    document.body.classList.toggle('sp', !!state.sp);
+    if (state.sp && sp) { const i = sp.pieces.findIndex(q => q.id === state.sp); $('#bpCount').textContent = `${i + 1}/${sp.pieces.length} · ${state.name || ''}`; }
+    $('#note').style.display = state.sp && state.note ? 'flex' : 'none'; $('#noteTxt').textContent = state.note || '';
     if ($('#mTeams').classList.contains('show')) renderTeams();
     svg.dataset.tool = tool;
   }
@@ -640,7 +773,7 @@
     const S = state.steps, DUR = 1000, HOLD = 350, t0 = performance.now();
     state.cur = 0; applySnap(S[0]); render();
     gTrail.innerHTML = ''; svg.classList.add('playing');
-    const els = {}; gTok.querySelectorAll('.tok').forEach(el => { els[el.dataset.id] = el; });
+    const els = {}; gTok.querySelectorAll('.tok, .pil').forEach(el => { (els[el.dataset.id] = els[el.dataset.id] || []).push(el); });
     playing = { raf: 0 }; syncSteps();
     const frame = now => {
       if (!playing) return;
@@ -650,7 +783,7 @@
       for (const id in els) {
         const a = id === 'ball' ? A.b : A.p[id], b = id === 'ball' ? B.b : B.p[id];
         if (!a || !b) continue;
-        els[id].setAttribute('transform', tokTf(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f));
+        const tf = tokTf(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); els[id].forEach(el => el.setAttribute('transform', tf));
       }
       if (state.cur !== i) { state.cur = i; renderChips(i); }
       playing.raf = requestAnimationFrame(frame);
@@ -668,7 +801,7 @@
       const id = t.dataset.id, obj = id === 'ball' ? state.ball : state.players.find(q => q.id === id);
       if (!obj) return;
       drag = { id, el: t, obj, ox: obj.x - p.x, oy: obj.y - p.y, pre: JSON.stringify(state), moved: false, sx: e.clientX, sy: e.clientY, nx: obj.x, ny: obj.y };
-      gTok.appendChild(t);
+      gTok.insertBefore(t, gTok.querySelector('.pil'));
       try { svg.setPointerCapture(e.pointerId); } catch (_) {}
       return;
     }
@@ -689,6 +822,7 @@
       if (!drag.moved) return;
       drag.nx = clamp(p.x + drag.ox, -22, W + 22); drag.ny = clamp(p.y + drag.oy, -22, H + 22);
       drag.el.setAttribute('transform', tokTf(drag.nx, drag.ny));
+      const pl = gTok.querySelector(`.pil[data-id="${drag.id}"]`); if (pl) pl.setAttribute('transform', tokTf(drag.nx, drag.ny));
     } else if (cur) {
       const p = pt(e); cur.x2 = p.x; cur.y2 = p.y; renderPreview();
     }
@@ -736,8 +870,8 @@
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); }
     if (!typing && !playing && !$('.modal-bg.show')) {
-      if (e.key === 'ArrowLeft') goStep(state.cur - 1);
-      if (e.key === 'ArrowRight') goStep(state.cur + 1);
+      if (e.key === 'ArrowLeft') state.sp ? stepPiece(-1) : goStep(state.cur - 1);
+      if (e.key === 'ArrowRight') state.sp ? stepPiece(1) : goStep(state.cur + 1);
     }
     if (e.key === 'Escape') closeAll();
   });
@@ -779,6 +913,7 @@
   // editar jogador
   function openEdit(id) {
     const p = state.players.find(q => q.id === id); if (!p) return;
+    if (state.sp && p.slot != null) { openSlot(p); return; }
     editingId = id; $('#editNum').value = p.num; openM('#mEdit');
     setTimeout(() => { $('#editNum').focus(); $('#editNum').select(); }, 50);
   }
@@ -809,6 +944,7 @@
     const plays = loadPlays(), copy = JSON.parse(JSON.stringify(state));
     const at = plays.findIndex(p => p.name === name);
     if (at >= 0) plays.splice(at, 1);
+    bake(copy);
     plays.unshift({ name, date: Date.now(), state: copy });
     if (storePlays(plays)) { commit(); renderPlays(); toast(at >= 0 ? 'Jogada atualizada' : 'Jogada guardada'); }
     else toast('Este aparelho não deixa guardar. Usa a cópia de segurança.');
@@ -937,7 +1073,7 @@
     }
     const f2k = (f, i) => f > 0.5 ? i + 1 : i;
     function draw(t) {
-      const { A, B, f, k } = posAt(t), r = 21;
+      const { A, B, f, k } = posAt(t), r = state.sp ? 11 : 21;
       const at = (a, b) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
       ctx.drawImage(bg, 0, 0);
       ctx.save(); ctx.scale(sc, sc); ctx.translate(-vb[0], -vb[1]);
@@ -945,14 +1081,20 @@
       const tokenAt = (x, y, fn) => { ctx.save(); ctx.translate(x, y); if (portrait) ctx.rotate(Math.PI / 2); fn(); ctx.restore(); };
       for (const p of players) {
         const a = A.p[p.id], b = B.p[p.id]; if (!a || !b) continue;
-        const [x, y] = at(a, b), col = p.team === 'A' ? state.colorA : state.colorB, gk = p.id === 'A0' || p.id === 'B0';
+        const [x, y] = at(a, b), col = p.team === 'A' ? state.colorA : state.colorB, gk = isGK(p), L = lbl(p);
         tokenAt(x, y, () => {
           ctx.beginPath(); ctx.arc(0, 3, r, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fill();
           ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fillStyle = col; ctx.fill();
           ctx.lineWidth = 3.5; ctx.strokeStyle = gk ? '#ffd43b' : '#ffffff'; ctx.stroke();
-          const fs = p.num.length > 2 ? 14 : p.num.length > 1 ? 17 : 20;
+          const fs = L.num.length > 2 ? 14 : L.num.length > 1 ? 17 : 20;
           ctx.fillStyle = txtColor(col); ctx.font = `700 ${fs}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(p.num, 0, 1);
+          ctx.fillText(L.num, 0, 1);
+          if (L.name) {
+            ctx.font = '700 15px Arial, Helvetica, sans-serif'; const tw = ctx.measureText(L.name).width + 12;
+            ctx.fillStyle = 'rgba(14,20,17,.78)'; ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(-tw / 2, r + 3, tw, 21, 10); else ctx.rect(-tw / 2, r + 3, tw, 21);
+            ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillText(L.name, 0, r + 14);
+          }
         });
       }
       const [bx, by] = at(A.b, B.b);
@@ -1069,7 +1211,7 @@
     const ids = state.players.map(p => p.id);
     const o = {
       v: 1, n: state.name || '', w: state.view, fa: state.formA, fb: state.formB, sb: state.showB ? 1 : 0, ca: state.colorA, cb: state.colorB,
-      pl: state.players.map(p => [p.id, p.num]),
+      pl: state.players.map(p => { const L = lbl(p); return [p.id, L.num, L.name, isGK(p) ? 1 : 0]; }),
       st: state.steps.map(st => ids.map(id => (st.p[id] || [0, 0]).map(Math.round)).concat([st.b.map(Math.round)])),
       d: state.drawings.map(d => [DT[d.type], Math.round(d.x1), Math.round(d.y1), Math.round(d.x2), Math.round(d.y2), COLORS.indexOf(d.color)])
     };
@@ -1090,7 +1232,7 @@
     });
     const s = {
       name: String(o.n || '').slice(0, 60), view: o.w, formA: o.fa, formB: o.fb, showB: !!o.sb, colorA: hex(o.ca), colorB: hex(o.cb),
-      players: o.pl.map(([id, num]) => ({ id: String(id), team: String(id)[0] === 'B' ? 'B' : 'A', x: 0, y: 0, num: String(num).slice(0, 3) })),
+      players: o.pl.map(([id, num, nm, g]) => ({ id: String(id), team: String(id)[0] === 'B' ? 'B' : 'A', x: 0, y: 0, num: String(num || '').slice(0, 3), label: String(nm || '').slice(0, 18), gk: g == null ? undefined : !!g })),
       ball: { x: 0, y: 0 },
       drawings: (o.d || []).filter(d => TD[d[0]]).map(d => ({ type: TD[d[0]], x1: +d[1], y1: +d[2], x2: +d[3], y2: +d[4], color: COLORS[d[5]] || '#ffffff' })),
       steps, cur: 0
@@ -1125,8 +1267,162 @@
     } catch (e) { state = JSON.parse(before); render(); toast('O link da jogada está incompleto ou danificado'); }
   }
 
+
+  // ---------- bolas paradas ----------
+  // sp.lineup[lugar] = {name, num}: um nome por lugar. Cada bola parada guarda posições por lugar,
+  // por isso uma substituição (mudar o nome de um lugar) aparece em todas. state.swap = troca pontual
+  // só nessa bola parada: {lugar: lugar cujo jogador lá aparece}.
+  let sp;
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const DCOL = { run: '#ffffff', pass: '#ffd43b', line: '#ffffff', zone: '#ffd43b' };
+  function spPiece(name, note, ours, opps, ball, draws) {
+    const players = [];
+    ours.forEach(([nm, x, y]) => { const s = SP_NAMES.indexOf(nm); players.push({ id: 'A' + s, team: 'A', slot: s, x: s === 0 ? Math.min(x, 1036) : x, y, num: '', gk: s === 0 }); });
+    opps.forEach(([l, x, y], i) => players.push({ id: 'B' + i, team: 'B', x: l === 'GR' ? Math.min(x, 1038) : x, y: x > 1050 ? Math.min(y, 690) : y, num: l, gk: l === 'GR' }));
+    return {
+      name, note, view: 'half', formA: '4-3-3', formB: '4-4-2', showB: true, colorA: '#2f6fe0', colorB: '#1a1a1a',
+      players, ball: { x: ball[0], y: ball[1] }, swap: {}, steps: null, cur: 0,
+      drawings: draws.map(([type, x1, y1, x2, y2]) => ({ type, x1, y1, x2, y2, color: DCOL[type] }))
+    };
+  }
+  const uid = () => 'bp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  function spLoad() {
+    try { const d = JSON.parse(lsGet(KEY_SP)); if (d && Array.isArray(d.lineup) && d.lineup.length === 11 && Array.isArray(d.pieces)) { sp = d; return; } } catch (e) {}
+    const lineup = SP_NAMES.map(name => ({ name, num: '' }));
+    sp = { lineup, base: clone(lineup), pieces: SP_SEED.map(s => { const st = spPiece(s.name, s.note, s.our, s.opp, s.ball, s.draw); st.sp = uid(); return { id: st.sp, state: st }; }) };
+    spSave();
+  }
+  const spSave = () => lsSet(KEY_SP, JSON.stringify(sp));
+  function spStoreCurrent() {
+    const i = sp.pieces.findIndex(p => p.id === state.sp);
+    const copy = clone(state);
+    if (i >= 0) sp.pieces[i].state = copy; else sp.pieces.push({ id: state.sp, state: copy });
+    sp.last = state.sp;
+    spSave();
+  }
+  function bake(s) {
+    if (!s.sp) return s;
+    s.players.forEach(p => { if (p.slot != null) { const L = sp.lineup[(s.swap && s.swap[p.slot] != null) ? s.swap[p.slot] : p.slot] || {}; p.num = L.num || ''; p.label = L.name || ''; delete p.slot; } });
+    delete s.sp; delete s.swap; delete s.note; return s;
+  }
+  const swapCount = s => Object.keys(s.swap || {}).length;
+
+  function renderBP() {
+    $('#bpCurSec').hidden = !state.sp;
+    if (state.sp) { $('#bpName').value = state.name || ''; $('#bpNote').value = state.note || ''; }
+    $('#bpList').innerHTML = sp.pieces.map((p, i) => {
+      const n = swapCount(p.state), on = p.id === state.sp;
+      return `<div class="item"><div class="n">${esc(p.state.name || 'Sem nome')}${n ? '<span class="badge">troca</span>' : ''}${on ? '<div class="d">aberta</div>' : ''}</div><button data-bpo="${i}">Abrir</button><button data-bpd="${i}">Apagar</button></div>`;
+    }).join('') || '<p class="hint">Sem bolas paradas.</p>';
+  }
+  function openPiece(i) {
+    const p = sp.pieces[i]; if (!p) return;
+    pushUndo(); state = clone(p.state); state.sp = p.id; state.swap = state.swap || {};
+    tool = 'move'; commit(); closeAll();
+  }
+  // Bolas paradas: 1.º toque abre logo a última vista (ou a 1.ª); já dentro, abre a gestão
+  $('#openBP').addEventListener('click', () => {
+    if (playing) return;
+    if (!state.sp && sp.pieces.length) { const i = sp.pieces.findIndex(q => q.id === sp.last); openPiece(i >= 0 ? i : 0); return; }
+    renderBP(); openM('#mBP');
+  });
+  function stepPiece(d) {
+    if (!state.sp || playing || !sp.pieces.length) return;
+    const n = sp.pieces.length, i = sp.pieces.findIndex(q => q.id === state.sp);
+    openPiece(((i < 0 ? 0 : i + d) % n + n) % n);
+  }
+  $('#bpPrev').addEventListener('click', () => stepPiece(-1));
+  $('#bpNext').addEventListener('click', () => stepPiece(1));
+  // deslizar o dedo no campo (fora dos jogadores) para mudar de bola parada
+  let swipe = null;
+  svg.addEventListener('pointerdown', e => { swipe = state.sp && tool === 'move' && !e.target.closest('.tok') ? { x: e.clientX, y: e.clientY } : null; });
+  svg.addEventListener('pointerup', e => {
+    if (!swipe) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) stepPiece(dx < 0 ? 1 : -1);
+  });
+  $('#bpList').addEventListener('click', e => {
+    const o = e.target.closest('[data-bpo]'), d = e.target.closest('[data-bpd]');
+    if (o) openPiece(+o.dataset.bpo);
+    if (d) {
+      if (!d.dataset.confirm) { d.dataset.confirm = '1'; d.textContent = 'Confirmar'; d.classList.add('on'); return; }
+      const gone = sp.pieces.splice(+d.dataset.bpd, 1)[0]; spSave();
+      if (gone && gone.id === state.sp) { delete state.sp; bake(state); commit(); }
+      renderBP();
+    }
+  });
+  $('#bpRename').addEventListener('click', () => { const v = $('#bpName').value.trim(); if (!v || !state.sp) return; pushUndo(); state.name = v; commit(); renderBP(); toast('Nome alterado'); });
+  $('#bpNote').addEventListener('change', () => { if (!state.sp) return; pushUndo(); state.note = $('#bpNote').value.trim(); commit(); });
+  $('#bpClearSwaps').addEventListener('click', () => { if (!swapCount(state)) { toast('Esta bola parada não tem trocas'); return; } pushUndo(); state.swap = {}; commit(); renderBP(); toast('Trocas apagadas. Anular volta atrás.'); });
+  $('#bpDup').addEventListener('click', () => {
+    const c = clone(state); c.sp = uid(); c.name = (state.name || 'Bola parada') + ' (cópia)';
+    sp.pieces.push({ id: c.sp, state: c }); spSave(); openPiece(sp.pieces.length - 1);
+  });
+  $('#bpExit').addEventListener('click', () => { pushUndo(); newState(); commit(); closeAll(); toast('Quadro livre. As bolas paradas ficam guardadas.'); });
+  $('#bpNew').addEventListener('click', () => {
+    const A = teamPositions('A', '4-3-3', 'half'), B = teamPositions('B', '4-4-2', 'half');
+    const st = spPiece('Nova bola parada', '', A.map((p, i) => [SP_NAMES[i], p.x, p.y]), B.map((p, i) => [i ? '' : 'GR', p.x, p.y]), [1040, 672], []);
+    st.sp = uid(); sp.pieces.push({ id: st.sp, state: st }); spSave(); openPiece(sp.pieces.length - 1);
+    toast('Arrasta os jogadores e muda o nome no menu Bolas paradas');
+  });
+
+  // onze
+  function renderOnze() {
+    $('#onzeRows').innerHTML = sp.lineup.map((L, i) => {
+      const was = sp.base && sp.base[i] && sp.base[i].name !== L.name ? `<span class="was">entrou para o lugar de ${esc(sp.base[i].name)}</span>` : '';
+      return `<input type="text" data-onum="${i}" maxlength="3" placeholder="${i ? 'N.º' : 'GR'}" value="${esc(L.num)}"><input type="text" data-oname="${i}" maxlength="18" value="${esc(L.name)}">${was ? '<span></span>' + was : ''}`;
+    }).join('');
+  }
+  $('#openOnze').addEventListener('click', () => { closeAll(); renderOnze(); openM('#mOnze'); });
+  $('#onzeRows').addEventListener('change', e => {
+    const t = e.target, i = +(t.dataset.oname ?? t.dataset.onum); if (isNaN(i)) return;
+    const v = t.value.trim();
+    if (t.dataset.oname != null) { if (!v) { t.value = sp.lineup[i].name; return; } sp.lineup[i].name = v; }
+    else sp.lineup[i].num = v;
+    spSave(); render(); renderOnze();
+    if (t.dataset.oname != null) toast(`${v} atualizado em todas as bolas paradas`);
+  });
+  $('#onzeSaveBase').addEventListener('click', () => { sp.base = clone(sp.lineup); spSave(); renderOnze(); toast('Onze titular guardado'); });
+  $('#onzeReset').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if (!b.dataset.confirm) { b.dataset.confirm = '1'; b.textContent = 'Confirmar: repor e apagar trocas'; setTimeout(() => { delete b.dataset.confirm; b.textContent = 'Repor titular'; }, 4000); return; }
+    delete b.dataset.confirm; b.textContent = 'Repor titular';
+    sp.lineup = clone(sp.base || sp.lineup); sp.pieces.forEach(p => { p.state.swap = {}; });
+    if (state.sp) state.swap = {};
+    spSave(); commit(); renderOnze(); toast('Onze titular reposto e trocas apagadas');
+  });
+
+  // jogador numa bola parada: troca pontual ou substituição
+  let slotTok = null;
+  function openSlot(p) {
+    slotTok = p; const cur = slotOf(p.slot), L = sp.lineup[cur];
+    $('#slotTitle').textContent = L.name;
+    $('#slotPick').innerHTML = sp.lineup.map((q, i) => `<button data-pk="${i}" class="${i === cur ? 'on' : ''}">${esc(q.num ? q.num + ' ' : '')}${esc(q.name)}</button>`).join('');
+    $('#slotHint').textContent = cur !== p.slot ? `Troca pontual ativa: lugar de base de ${sp.lineup[p.slot].name}.` : 'Se escolheres alguém que já está noutro lugar desta bola parada, os dois trocam.';
+    $('#slotNum').value = L.num; $('#slotName').value = ''; $('#slotName').placeholder = `Entra para o lugar de ${L.name}`;
+    openM('#mSlot');
+  }
+  $('#slotPick').addEventListener('click', e => {
+    const b = e.target.closest('[data-pk]'); if (!b || !slotTok) return;
+    const want = +b.dataset.pk, a = slotTok.slot, cur = slotOf(a);
+    if (want === cur) { $('#mSlot').classList.remove('show'); return; }
+    pushUndo(); state.swap = state.swap || {};
+    const other = state.players.find(q => q.slot != null && q !== slotTok && slotOf(q.slot) === want);
+    state.swap[a] = want;
+    if (other) state.swap[other.slot] = cur;
+    for (const k in state.swap) if (+k === state.swap[k]) delete state.swap[k];
+    commit(); $('#mSlot').classList.remove('show');
+    toast(other ? `Só aqui: ${sp.lineup[want].name} ⇄ ${sp.lineup[cur].name}` : `Só aqui: ${sp.lineup[want].name} neste lugar`);
+  });
+  $('#slotSave').addEventListener('click', () => {
+    if (!slotTok) return; const i = slotOf(slotTok.slot), nm = $('#slotName').value.trim();
+    sp.lineup[i].num = $('#slotNum').value.trim(); if (nm) sp.lineup[i].name = nm;
+    spSave(); render(); $('#mSlot').classList.remove('show');
+    toast(nm ? `${nm} entra: atualizado em todas as bolas paradas` : 'Número guardado');
+  });
+  $('#slotName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#slotSave').click(); });
+
   // ---------- arranque ----------
-  buildDefs(); buildField();
+  spLoad(); buildDefs(); buildField();
   let firstRun = false;
   try { const s = JSON.parse(lsGet(KEY_CUR)); if (valid(s)) state = s; else { newState(); firstRun = true; } } catch (e) { newState(); firstRun = true; }
   render();
